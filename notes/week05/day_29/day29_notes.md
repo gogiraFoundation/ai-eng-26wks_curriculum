@@ -198,3 +198,9 @@ Because L2 shrinks as the dot product grows, sorting by highest cosine, highest 
 - **Match the training metric:** Check the model docs (OpenAI, Cohere, Hugging Face, and so on) and use the metric it was trained with.
 - **Normalise for speed:** If the model expects cosine similarity, normalise vectors ahead of time and configure the vector database for dot product. Same results, faster maths.
 ```
+
+### Task
+A notebook, `05-embeddings.ipynb`, that shows the nearest neighbours for 5 queries.
+
+### Observation
+
