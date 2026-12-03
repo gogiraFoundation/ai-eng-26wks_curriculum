@@ -1,0 +1,12 @@
+emb_mini = Embeddings("all-MiniLM-L6-v2")
+emb_mpnet = Embeddings("sentence-transformers/all-mpnet-base-v2")
+
+# Encode corpus once each
+corpus_mini  = emb_mini.embed_documents(corpus)
+corpus_mpnet = emb_mpnet.embed_documents(corpus)
+
+# Reuse for all queries
+for q in queries:
+    hits_mini  = emb_mini.search_documents(q, corpus, corpus_embeddings=corpus_mini)
+    hits_mpnet = emb_mpnet.search_documents(q, corpus, corpus_embeddings=corpus_mpnet)
+    # 

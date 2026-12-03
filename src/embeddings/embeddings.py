@@ -10,23 +10,29 @@ class Embeddings:
     def __init__(self, model_name: str = DEFAULT_MODEL, device: str | None = None):
         self.model = SentenceTransformer(model_name, device=device)
 
+    # ---- encoding ------------------------------------------------------
+
     def embed(self, text: str | list[str], batch_size: int = 32) -> np.ndarray:
         return self.model.encode(
-            text, 
+            text,
             batch_size=batch_size,
-            convert_to_numpy=True, 
-            normalize_embeddings=True
+            convert_to_numpy=True,
+            normalize_embeddings=True,
         )
 
     def embed_query(self, text: str) -> np.ndarray:
         if hasattr(self.model, "encode_query"):
-            return self.model.encode_query(text)
+            v = self.model.encode_query(text)
+            return np.asarray(v.numpy() if hasattr(v, "numpy") else v)
         return self.embed(text)
 
     def embed_documents(self, docs: list[str], batch_size: int = 32) -> np.ndarray:
         if hasattr(self.model, "encode_document"):
-            return self.model.encode_document(docs)
+            v = self.model.encode_document(docs, batch_size=batch_size)
+            return np.asarray(v.numpy() if hasattr(v, "numpy") else v)
         return self.embed(docs, batch_size=batch_size)
+
+    # ---- search --------------------------------------------------------
 
     def search(
         self,
@@ -34,9 +40,10 @@ class Embeddings:
         corpus_embeddings: np.ndarray,
         k: int = 5,
     ) -> list[tuple[int, float]]:
+        """Top-k (index, score). `corpus_embeddings` must be normalized."""
         q = self.embed_query(query)
         hits = util.semantic_search(q, corpus_embeddings, top_k=k)[0]
-        return [(h["corpus_id"], float(h["score"])) for h in hits]
+        return [(int(h["corpus_id"]), float(h["score"])) for h in hits]
 
     def search_documents(
         self,
@@ -44,9 +51,17 @@ class Embeddings:
         documents: list[str],
         k: int = 5,
         batch_size: int = 32,
+        corpus_embeddings: np.ndarray | None = None,
     ) -> list[tuple[str, float]]:
-        corpus = self.embed_documents(documents, batch_size=batch_size)
+        """Encode corpus (unless precomputed) and return top-k (text, score)."""
+        corpus = (
+            corpus_embeddings
+            if corpus_embeddings is not None
+            else self.embed_documents(documents, batch_size=batch_size)
+        )
         return [(documents[i], s) for i, s in self.search(query, corpus, k=k)]
+
+    # ---- persistence ---------------------------------------------------
 
     def save(self, path: str) -> None:
         self.model.save(path)
