@@ -87,10 +87,12 @@ class OllamaProvider:
                         if text:
                             yield ("token", {"text": text})
                         if chunk.get("done"):
-                            latency_ms = (
-                                float(chunk.get("total_duration") or 0) / 1e6
-                                or (time.perf_counter() - t0) * 1000
-                            )
+                            # total_duration is ns; 0.0 is valid and must not fall through via `or`.
+                            total_duration = chunk.get("total_duration")
+                            if total_duration is not None:
+                                latency_ms = float(total_duration) / 1e6
+                            else:
+                                latency_ms = (time.perf_counter() - t0) * 1000
                             usage = UsageEvent(
                                 provider="ollama",
                                 model=chunk.get("model") or model_id,
