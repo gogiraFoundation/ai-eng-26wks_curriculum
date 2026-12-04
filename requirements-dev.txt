@@ -16,3 +16,8 @@ botocore[crt]>=1.35
 sentence-transformers>=3.0
 torch>=2.2
 numpy>=1.26
+psycopg[binary] 
+pgvector==0.6.1
+faiss-cpu==1.10.0
+scikit-learn==1.6.1
+matplotlib==3.10.0
