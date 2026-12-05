@@ -26,3 +26,5 @@ hashlib==3.10.0
 json==2.10.0
 re==3.10.0
 argparse==3.10.0
+presidio-analyzer==1.10.0
+presidio-anonymizer==1.10.0
