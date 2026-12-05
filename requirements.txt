@@ -19,3 +19,10 @@ faiss-cpu==1.10.0
 scikit-learn==1.6.1
 matplotlib==3.10.0
 docker==7.0.0
+beautifulsoup4==4.13.3
+pypdf==6.1.0
+requests==2.32.3
+hashlib==3.10.0
+json==2.10.0
+re==3.10.0
+argparse==3.10.0
