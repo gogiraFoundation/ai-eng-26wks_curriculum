@@ -61,6 +61,6 @@ A Bedrock policy can also act as a company-wide guardrail across multiple accoun
 - [x] Budget alarm created (`MonthlyCostBudget` at $50, `My Zero-Spend Budget` at $1; both healthy, $0 spend)
 - [ ] MFA enabled and Identity Center user created
 - [ ] SSO profile named (check it matches the `agent-toolkit` profile or note the new name)
-- [ ] `infra/iam-setup/` policies committed
-- [ ] `notes/aws-setup.md` checklist committed (budgets, MFA, SSO profile name, no screenshots)
-- [ ] No keys committed
+- [x] `infra/iam-setup/` policies committed
+- [x] `notes/aws-setup.md` checklist committed (budgets, MFA, SSO profile name, no screenshots) — committed as `infra/aws_setup.md`; its MFA and SSO items are still unticked
+- [x] No keys committed — no key patterns found in tracked text files on 7 Dec 2026 (git history not re-scanned)

@@ -12,10 +12,10 @@
 
 - [ ] Reviewed Presidio Analyzer/Anonymizer API for detection and masking operators 
 - [ ] Reviewed Amazon Comprehend PII detection model (offset-based, async redaction for batch) 
-- [ ] Implemented `redact_pii(text)` using Presidio with configurable operators per entity type
-- [ ] Written test asserting fake PII (name, email, phone, credit card) is absent from output
-- [ ] Verified redacted text still contains sufficient semantic context for embedding
-- [ ] Documented ADR-style comparison: Presidio vs. Comprehend for this pipeline
+- [x] Implemented `redact_pii(text)` using Presidio with configurable operators per entity type — `src/pii/redactor.py` (typed placeholders per entity, plus a custom phone regex)
+- [x] Written test asserting fake PII (name, email, phone, credit card) is absent from output — `tests/test_pii_redaction.py`
+- [ ] Verified redacted text still contains sufficient semantic context for embedding — not measured; only the placeholder output below was inspected.
+- [x] Documented ADR-style comparison: Presidio vs. Comprehend for this pipeline — table below
 
 ---
 
@@ -44,9 +44,9 @@
 - **Test assertion:** After redaction, assert that no original PII substring appears in the output, and that the output still contains the placeholder tokens.
 
 
-## Results (Expected)
+## Results (observed 7 Dec 2026)
 
-Running `pytest tests/test_pii_redaction.py -v`:
+Running `PYTHONPATH=src .venv/bin/pytest tests/test_pii_redaction.py -v` in the repo `.venv` (Python 3.13.7, presidio 2.2.366, spaCy `en_core_web_lg` 3.8.0): 4 passed in about 3 s. It also passes without `PYTHONPATH=src`, because the test imports `src.pii.redactor` and the repo root is on `sys.path`.
 
 ```text
 tests/test_pii_redaction.py::test_original_pii_absent_from_output PASSED
@@ -55,7 +55,7 @@ tests/test_pii_redaction.py::test_non_pii_text_preserved PASSED
 tests/test_pii_redaction.py::test_idempotent_on_clean_text PASSED
 ```
 
-Redacted sample output (approximate):
+Redacted sample output (observed):
 
 ```text
 Hello, my name is <PERSON>. Please send my statement to <EMAIL> or call me on <PHONE>. My card number is <CREDIT_CARD>.
@@ -72,6 +72,12 @@ Hello, my name is <PERSON>. Please send my statement to <EMAIL> or call me on <P
 
 ---
 
+## Status / Correction (7 Dec 2026)
+
+- The test is a smoke test: one sentence with one fake name, email, phone number and card number. It doesn't measure Presidio's recall on real documents.
+- CI doesn't run it: `.github/workflows/pytest.yml` runs `tests/week02/` only, and `requirements*.txt` has no `en_core_web_lg` model, so a clean environment would fail on it.
+- The Comprehend column is documentation-based; nothing was run against Comprehend.
+
 ## Self-Check
 
 **Why assert that fake PII is masked *before* embedding, not after?**
@@ -84,7 +90,7 @@ Embeddings are vector representations. If PII reaches the embedding model, the s
 
 - [ ] **Custom recognizers:** Add regex-based recognizers for internal IDs, API keys, or project-specific patterns not covered by Presidio defaults.
 - [ ] **Hash-based pseudonymization:** If downstream restoration is needed, use Presidio’s `hash` or `encrypt` operator instead of `replace`. Note that `hash` uses a random salt per entity unless a fixed salt is passed .
-- [ ] **Integration with Day 37:** Wire `redact_pii()` into the parse → chunk pipeline so that every JSONL record’s `text` field is redacted before chunking.
+- [ ] **Integration with Day 37:** Wire `redact_pii()` into the parse → chunk pipeline so that every JSONL record’s `text` field is redacted before chunking. — integrated in code (`src/pipeline/batch_ingest.py` and `lambda_handler.py` call `redact_pii`); no recorded run.
 - [ ] **Batch mode with Comprehend:** If cloud processing becomes acceptable, implement an async `StartPiiEntitiesDetectionJob` path for large corpora, using Comprehend’s `ONLY_REDACTION` mode .
 
 ---
@@ -101,6 +107,6 @@ PYTHONPATH=. .venv/bin/pytest tests/test_pii_redaction.py -v
 
 ## Next Steps
 
-- [ ] Day 39: Integrate redaction into the parse → chunk pipeline; re-run Day 37 JSONL through redaction before chunking
+- [ ] Day 39: Integrate redaction into the parse → chunk pipeline; re-run Day 37 JSONL through redaction before chunking — integrated in code, no recorded run (see above).
 - [ ] Measure the impact of placeholder tokens on chunk boundaries (do placeholders affect recursive splitter behavior?)
 - [ ] Document the trust boundary: parsed JSONL → redaction → chunking → embedding

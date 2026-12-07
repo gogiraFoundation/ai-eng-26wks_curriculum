@@ -64,6 +64,12 @@ src/
 
 ---
 
+## Status / Correction (7 Dec 2026)
+
+- The counts above reproduce: the fixed-size run gives 6 chunks (220 × 5, then 106) and the recursive run gives 5 (190, 257, 224, 290, 214 characters).
+- Recursive chunk 3 is **290 characters, over the 260 limit**: the 40-character overlap prefix and the literal `" ... "` are prepended after the size check. The `" ... "` marker also becomes part of the chunk text, so it will be embedded. Treat `chunk_size` as approximate, or carry overlap without a marker.
+- The sample is one synthetic Markdown document, not the 5 real documents in the syllabus, so the observations show the mechanics, not retrieval quality.
+
 ## Self-Check
 
 **Why is recursive structure-aware chunking preferred over fixed-size slicing for RAG?**  

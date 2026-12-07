@@ -53,3 +53,11 @@
    Postgres's `'english'` dictionary stems words and splits hyphenated codes (`ERR-9042`) and underscored parameters (`maintenance_work_mem`), causing `websearch_to_tsquery` to miss exact identifier lookups. Using `'simple'` dictionary tokenization (`to_tsvector('simple', content)`) preserves exact technical tokens without aggressive stemming.
 4. **Verify Per-Path Contributions:**  
    Hybrid search only outperforms single-mode retrieval when both paths contribute candidates; logging separate `semantic_rank` and `keyword_rank` columns alongside the fused RRF score prevents silent lexical misses.
+
+---
+
+## Status / Correction (7 Dec 2026)
+
+- **Lesson 3 not applied in code.** The note recommends `to_tsvector('simple', …)` for exact identifiers, but `hybrid_filtered_search.py` and `search_api.py` still use `'english'` for both the generated `fts` column and `websearch_to_tsquery`. Change the column and queries, or mark the lesson as a TODO.
+- **Small demo, no recorded output.** The dataset is 6 synthetic chunks and no result output is pasted here, so this shows the behaviour (iterative scans, RRF score arithmetic) rather than a quality measurement.
+- **ADR-002** carried a stale "Bedrock is blocked" statement; it is corrected in `docs/adr-002-vector-store.md`.

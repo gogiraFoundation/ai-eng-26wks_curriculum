@@ -9,12 +9,12 @@
 
 ## Task status
 
-- [ ] 15 synthetic invoice texts (vary format, currency, missing/noisy fields)
-- [ ] `/extract` uses a real or recorded generator (not only the Day 11 fixed stub)
+- [x] 15 synthetic invoice texts (vary format, currency, missing/noisy fields) — `tests/week02/fixtures/invoices/01–15.txt`, written by `scripts/write_invoice_fixtures.py`
+- [ ] `/extract` uses a real or recorded generator (not only the Day 11 fixed stub) — still only `stub_generate` in `src/app/app.py`; the recorded fixtures are used by the tests, not by the endpoint.
 - [ ] Optional: tool loop stub for currency normalisation (GBP/USD/EUR)
-- [ ] Pytest suite with **recorded** model responses (no live LLM in CI)
-- [ ] Field-level accuracy table on the 15 cases → README
-- [ ] Self-check: why record responses (answered in notes)
+- [x] Pytest suite with **recorded** model responses (no live LLM in CI) — `tests/week02/test_extract_accuracy.py`; the whole `tests/week02/` folder passes (18 tests, 7 Dec 2026)
+- [ ] Field-level accuracy table on the 15 cases → README — the table is in this file (below), not yet in the README.
+- [x] Self-check: why record responses (answered in notes)
 
 ## Synthetic set (track as you build)
 
@@ -43,8 +43,8 @@ Copy the finished table into the README.
 
 | Suite | Command | Outcome |
 |---|---|---|
-| Retry unit tests | `PYTHONPATH=src .venv/bin/pytest tests/week02/test_invoice_retry.py -v` | |
-| Extract / accuracy | `PYTHONPATH=src .venv/bin/pytest tests/week02/test_extract_accuracy.py -v` | |
+| Retry unit tests | `PYTHONPATH=src .venv/bin/pytest tests/week02/test_invoice_retry.py -v` | passes; `tests/week02/` total 18 passed (7 Dec 2026) |
+| Extract / accuracy | `PYTHONPATH=src .venv/bin/pytest tests/week02/test_extract_accuracy.py -v` | passes; `tests/week02/` total 18 passed (7 Dec 2026) |
 
 Field	                        Correct / 15
 invoice_id                      15/15
@@ -53,6 +53,8 @@ vendor                          15/15
 currency                        15/15
 total                           15/15
 line_items                      15/15
+
+> **Status / Correction (7 Dec 2026):** the 15/15 above is not live-model accuracy. `scripts/write_invoice_fixtures.py` writes the `recorded/` and `expected/` fixtures from the same Python dict, so the two are identical by construction. The table shows that the parser and Pydantic schema round-trip 15 hand-written cases, which is still a useful regression test. To measure the model, record real model output into `recorded/` and score it against hand-checked `expected/` files.
 
 ## Commands
 

@@ -12,6 +12,8 @@
 
 ### Deliverable is a benchmark script that compares exact search with HNSW on latency and recall@10 (how many of the exact top 10 neighbours HNSW also returns) for 1,000 documents.
 
+> **Status (7 Dec 2026):** done at 50,000 synthetic rows instead of 1,000 (`src/vectors_search/ann_benchmark.py`). Results and caveats are in `day31_notes.md`.
+
 **Check yourself:** What do `m` and `ef_search` trade off in HNSW?
 • m (Max connections per node): Trades index memory usage and build time for recall and graph navigability. Higher m gives each vector more "friends" per layer, preventing the search from getting stuck in dead ends, but it linearly increases RAM/storage footprint and slows down index creation.
 • ef_search (Dynamic candidate list size at query time): Trades query latency (speed) for recall (accuracy). Because it is set at query time (SET hnsw.ef_search = ...) rather than build time, it requires zero extra memory—it simply forces the graph traversal to explore more candidate paths before stopping.

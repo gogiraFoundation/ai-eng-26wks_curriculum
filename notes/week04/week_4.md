@@ -1,5 +1,7 @@
 Week 4 (16 Nov - 22 Nov 2026): Production LLM gateway
 
+> **Status / Correction (7 Dec 2026):** The gateway shipped **locally**: FastAPI SSE, retries, Redis cache, fallback, Docker image, and a Bedrock (Nova Micro) smoke test. The live ECS Fargate / GitHub OIDC deploy never ran, because the IAM user was denied `iam:CreateOpenIDConnectProvider` and the bootstrap needs root or admin. Tag `gateway-v1.0` marks the local/Docker ship, not a live URL. This file also holds the Week 5 and 6 syllabus pasted twice, and a Day 27 block that has lost its heading. The original text is kept as written.
+
 Goal: Turn your client code into a deployable service: async, streaming, retries, caching, fallback,
 CI/CD.
 Deliverable: Deployed LLM gateway (ECS Fargate or Lambda) with SSE streaming, Redis cache,

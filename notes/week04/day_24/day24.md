@@ -10,11 +10,11 @@
 ## Task status
 
 - [ ] Read Redis TTL + Bedrock inference profiles
-- [ ] `docker compose up -d redis`
-- [ ] `cache.py`: key = hash(prompt_version, model, messages, temperature, max_tokens); TTL 3600
-- [ ] Fallback model after repeated throttling on `/chat`
-- [ ] Log metrics line: `cache_hit=… model_used=… fallback=…`
-- [ ] Self-check: safe cache key; when caching is wrong
+- [x] `docker compose up -d redis` — `docker-compose.yml` defines Redis 7
+- [x] `cache.py`: key = hash(prompt_version, model, messages, temperature, max_tokens); TTL 3600 — `src/gateway/cache.py`, TTL 3600 s, only used when `temperature == 0`; the provider is not in the key
+- [x] Fallback model after repeated throttling on `/chat` — `main.py`
+- [x] Log metrics line: `cache_hit=… model_used=… fallback=…` — `cache_hit=… model_used=… fallback=…` in `main.py`
+- [x] Self-check: safe cache key; when caching is wrong — `day24_notes.md`
 
 ## Defaults (this project)
 

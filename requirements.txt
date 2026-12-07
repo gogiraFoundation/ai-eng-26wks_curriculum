@@ -31,3 +31,7 @@ presidio-analyzer
 presidio-anonymizer
 spacy>=3.7
 psycopg-pool
+
+# Testing
+pytest>=8.2
+pytest-asyncio>=0.24

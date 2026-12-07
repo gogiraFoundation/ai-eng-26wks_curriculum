@@ -37,3 +37,14 @@ Lambda containers persist across invocations. If an exception occurs mid-executi
 
 ### 5. Proper retry signalling
 Catching and swallowing exceptions while returning `{"status": "success"}` causes S3 event source mappings to lose failed documents silently. Re-raising exceptions allows AWS to handle retries or route poison messages to a Dead Letter Queue (DLQ).
+
+---
+
+## Status / Correction (7 Dec 2026)
+
+- **Not run live.** No S3 upload → Lambda → store run is recorded, the function isn't packaged or deployed, and Step Functions isn't used. By the code, re-uploading identical bytes gives the same `doc_id`s and the handler deletes by `source` first, so it should not duplicate, but that is untested.
+- **API mismatch.** The handler POSTs a bare JSON list to `/ingest`, but `src/vectors_search/search_api.py` (since `fb9cd76`) expects `{"docs": [...]}`, so it would get a 422 as written.
+- **Key encoding.** S3 event keys are URL-encoded (spaces arrive as `+`). The handler doesn't `unquote_plus` the key, so objects with spaces or special characters would fail to download.
+- **Retry wording.** S3 → Lambda is an asynchronous invocation, not an event source mapping. Lambda retries a failed async invocation up to 2 more times, then drops the event unless an on-failure destination or DLQ is configured. Re-raising is still right.
+- **Imports.** The handler imports `src.chunking…`, `src.pii…`; `batch_ingest.py` imports `chunking…`, `pii…`. The two need different `PYTHONPATH` settings.
+- **Scope.** PDF only; `parse_html` isn't wired in.

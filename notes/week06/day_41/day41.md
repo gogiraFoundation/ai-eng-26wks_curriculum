@@ -6,16 +6,20 @@
 - [ ] Measure cold-start latency with Presidio + spaCy bundled in Lambda; if >5 s, move to a container image with provisioned concurrency
 **Depends on:** Day 36 chunking · Day 37 parsing · Day 38 PII redaction · Day 39 Lambda skeleton
 
+> **Status / Correction (7 Dec 2026):** The add, update and delete logic exists as code in `src/pipeline/lambda_handler.py`, but there is no live run, no IaC (bucket, Lambda, state machine), no `moto` test and no timed 100-document run. The cost section is an estimate, now copied (with a correction to the Comprehend rows) into `src/pipeline/README.md`.
+
 ---
 
 ## Task Status
 
-- [x] Add path: `ObjectCreated` → download → parse → redact → chunk → POST to FastAPI
+- [x] Add path: `ObjectCreated` → download → parse → redact → chunk → POST to FastAPI (code only; no live run)
 - [x] Update path: S3 `ObjectCreated` on an existing key triggers full re-ingest; backend upsert keyed on `doc_id`
-- [x] Delete path: `ObjectRemoved` → compute the same `doc_hash` basis → DELETE from vector store by `doc_hash` filter
-- [x] Lambda event source mapping configured for both `s3:ObjectCreated:*` and `s3:ObjectRemoved:*` 
-- [x] Cost estimate per 100 docs added to README
+- [x] Delete path: `ObjectRemoved` → DELETE from vector store by `source` key (`_delete_by_source`; the object is gone, so `doc_hash` can't be computed)
+- [ ] S3 notification configured for both `s3:ObjectCreated:*` and `s3:ObjectRemoved:*` — an example config is further down; there is no record it was applied to a bucket
+- [x] Cost estimate per 100 docs added to README — `src/pipeline/README.md` was empty until 7 Dec 2026; it now holds the estimate (not a measured run)
 - [ ] Integration test against `moto`-mocked S3 (pending)
+- [ ] IaC for bucket, Lambda and state machine (not done)
+- [ ] Run on 100 documents and record time and cost (not done; the cost below is an estimate)
 
 ---
 
@@ -44,14 +48,13 @@ S3 emits `ObjectRemoved:*` on DELETE or `DeleteMarkerCreated` for versioned buck
 
 **Limitation:** If the backend stores vectors from multiple versions of the same key (because update didn't clean old ones), this deletes all of them. That is correct for a full document deletion.
 
-**Permission note:** `s3:ObjectRemoved:*` notifications fire for explicit deletes, not lifecycle-rule deletions or failed operations . A separate reconciliation job is needed for lifecycle expiry.
+**Permission note:** `s3:ObjectRemoved:*` notifications fire for explicit deletes, not lifecycle-rule deletions or failed operations . Lifecycle expiry needs its own subscription: add `s3:LifecycleExpiration:*` (`Delete` and `DeleteMarkerCreated`) to the notification config, and keep a periodic reconciliation job (list vector-store `source` values, diff against S3 keys, purge orphans) as a backstop, because notifications are at-least-once and can arrive out of order or be missed. The handler currently logs and ignores any event name that doesn't start with `ObjectCreated` or `ObjectRemoved`, so it needs a branch for `LifecycleExpiration:*` that calls `_handle_removed`.
 
 ---
 
 ## Revised `src/pipeline/lambda_handler.py`
 
-```
-```
+_The code block here was empty; the code is in `src/pipeline/lambda_handler.py`._
 
 ---
 
@@ -61,12 +64,12 @@ The Lambda above assumes the FastAPI service implements:
 
 | Method | Path | Behavior |
 | --- | --- | --- |
-| `POST` | `/ingest` | Upsert vectors by `doc_id`. Existing `doc_id` is replaced. |
+| `POST` | `/ingest` | Upsert vectors by `doc_id`. Existing `doc_id` is replaced. (Actual body is `{"docs": [...], "prune_source_key"?, "total_chunks"?}`; the handler sends a bare list.) |
 | `DELETE` | `/vectors?source=<key>` | Delete all vectors where `metadata.source == key`. |
 
 The `_delete_by_source` call before ingest is what makes **update** correct: it removes the old version's chunks before the new ones land. Without it, an overwritten document leaves both old and new embeddings in the index—retrieval returns stale content.
 
-**Implementation note for pgvector:** `DELETE FROM embeddings WHERE metadata->>'source' = %s` is a full table scan without an index on the `source` key. Create a GIN index on `metadata` or a B-tree on `(metadata->>'source')` if ingest volume is non-trivial.
+**Implementation note for pgvector:** `DELETE FROM embeddings WHERE metadata->>'source' = %s` is a full table scan without an index on the `source` key. Create a GIN index on `metadata` or a B-tree on `(metadata->>'source')` if ingest volume is non-trivial. _Correction: in the repo the table is `search_docs`, the delete is `DELETE FROM search_docs WHERE source_key = %s`, and `search_docs_source_idx` (a B-tree on `source_key`) already exists, so this delete is indexed._
 
 ---
 
@@ -92,14 +95,14 @@ S3 → Lambda notification must be configured for both event families:
 
 ---
 
-## Cost Estimate per 100 Documents (README Section)
+## Cost Estimate per 100 Documents (README Section) — estimate, not measured
 
 Assumptions (state these explicitly in the README):
 
 - **Document size:** 5 pages each, ~2,500 characters per page → 12,500 chars/doc.
 - **Chunks per doc:** ~50 chunks (250 chars/chunk with overlap).
-- **Embedding model:** Local `sentence-transformers` (no per-token cost). If using a managed model, add embedding cost separately.
-- **PII detection:** Presidio local (no per-request cost).
+- **Embedding model:** Local `sentence-transformers` (no per-token API charge). If using a managed model, add embedding cost separately.
+- **PII detection:** Presidio local (no per-request API charge).
 - **Compute:** Lambda 1024 MB, ~30 s per document (parse + redact + chunk + POST).
 
 ### Lambda Cost
@@ -131,15 +134,17 @@ If the pipeline used Comprehend’s PII detection API instead of local Presidio:
 
 **Comprehend redaction** (returning redacted text, not just detection) is $0.0001 per unit : ≈ **$0.23** for 100 docs.
 
+> **Correction (7 Dec 2026):** the two Comprehend figures above look wrong. AWS's Comprehend pricing page meters PII detection in units of 100 characters at $0.0001 per unit for the first tier (US East list price; eu-north-1 availability and price not checked), not 550-character units at $0.000002. "Redaction" is the same detect-PII call plus your own offset replacement, not a separate $0.0001 rate. On this note's assumptions (100 docs × 12,500 chars = 1,250,000 chars = 12,500 units), detection costs about **$1.25** per 100 docs (about $125 at 10,000 docs/month), not $0.0045. The Presidio + Lambda ~$0.05 is plain arithmetic (100 × 30 s × 1 GB × $0.0000166667) at an x86 list price; the 30 s per document and 50 chunks per document were assumed, not measured.
+
 ### Total per 100 Documents
 
 | Path | Cost |
 | --- | --- |
 | **Local Presidio + Lambda** | **~$0.05** |
-| **Comprehend detection + Lambda** | ~$0.06 |
-| **Comprehend redaction + Lambda** | ~$0.28 |
+| **Comprehend detection + Lambda** | ~$0.06 (superseded: about $1.30, see correction) |
+| **Comprehend redaction + Lambda** | ~$0.28 (superseded: same call as detection, about $1.30) |
 
-**At scale (10,000 docs/month):** ~$5.00 with Presidio, ~$28 with Comprehend redaction. The local path is cheaper but requires bundling Presidio + spaCy model into the Lambda package (or a container image), which adds cold-start latency and package size.
+**At scale (10,000 docs/month):** ~$5.00 with Presidio, ~$28 with Comprehend redaction _(superseded: about $130 with Comprehend, per the correction)_. The local path is cheaper but requires bundling Presidio + spaCy model into the Lambda package (or a container image), which adds cold-start latency and package size.
 
 ---
 
@@ -153,8 +158,8 @@ S3 `ObjectCreated` fires on overwrite just as it does on first upload—the even
 
 ## Known Limitations & Next Steps
 
-- [ ] **Lifecycle-rule deletions:** S3 `ObjectRemoved` notifications do not fire for lifecycle expiry . A scheduled reconciliation job should list vector-store sources and diff against S3 keys, purging orphans.
-- [ ] **Delete-by-source scalability:** A full scan of `metadata->>'source'` on pgvector is O(n). Add an index before corpus exceeds ~100k chunks.
+- [ ] **Lifecycle-rule deletions:** S3 `ObjectRemoved` notifications do not fire for lifecycle expiry. Subscribe to `s3:LifecycleExpiration:*` as well (the handler needs a branch for it), and keep a scheduled reconciliation job that lists vector-store sources and diffs them against S3 keys, purging orphans, as a backstop.
+- [ ] **Delete-by-source scalability:** _(partly resolved: `source_key` is already indexed in `search_docs`; revisit at scale.)_ A full scan of `metadata->>'source'` would be O(n).
 - [ ] **Partial failure in batch POST:** If batch 3 of 5 fails, batches 1–2 are already in the index. The handler re-raises, S3 retries the whole event, and `_delete_by_source` runs again before re-ingest—idempotent, but wasteful. Once the backend returns per-item status, retry only failed chunks.
 - [ ] **HTML / plain text support:** Day 37’s `parse_html` is not wired into the Lambda. Dispatch on `key` suffix.
 - [ ] **Doc_hash collision on update:** Two different files that extract identical text (impossible with raw-byte hashing, but possible if parsing changes) would share `doc_id`s. Raw-byte hashing prevents this today; document the invariant.

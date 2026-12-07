@@ -10,13 +10,13 @@
 
 ## Task status
 
-- [ ] Read asyncio (tasks/timeouts) + MDN SSE
-- [ ] `schemas.py` / `providers.py` / `main.py`
-- [ ] Ollama stream via `httpx.AsyncClient` (`stream: true`, NDJSON)
-- [ ] SSE frames: `event: token` … then `event: usage`
-- [ ] `curl -N` smoke test
-- [ ] Optional: offline pytest with mocks
-- [ ] Self-check: SSE vs WebSockets
+- [x] Read asyncio (tasks/timeouts) + MDN SSE — per `day22_notes.md`
+- [x] `schemas.py` / `providers.py` / `main.py` — `src/gateway/`
+- [x] Ollama stream via `httpx.AsyncClient` (`stream: true`, NDJSON) — `providers.py`
+- [x] SSE frames: `event: token` … then `event: usage` — `sse_frame()` in `providers.py`
+- [x] `curl -N` smoke test — per `day22_notes.md`; not re-run
+- [ ] Optional: offline pytest with mocks — not done: `tests/week04/test_gateway_streaming.py` does not exist.
+- [x] Self-check: SSE vs WebSockets — answered at the bottom of this file
 
 ## SSE contract
 

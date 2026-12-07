@@ -24,9 +24,9 @@
 
 | Model | Dimensions | Cost per 1K Docs (approx.) | MTEB Retrieval / Score | Context Length | Key Trade-offs |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **`all-MiniLM-L6-v2`** | 384 | Free (Self-hosted) | ~42 (Lower tier) | 256 tokens | Extremely fast and lightweight; weak on long texts and complex domains. |
-| **`all-mpnet-base-v2`** | 768 | Free (Self-hosted) | ~57.8 | 512 tokens | Stronger semantic depth and higher baseline accuracy than MiniLM; excellent local baseline. |
-| **`nomic-embed-text-v1.5`** | 768 (Matryoshka: down to 64) | Free (Self-hosted) | ~62.3 | 8,192 tokens | Open-source, long context, excellent performance-to-size ratio. Requires prompt prefixes (`search_query:` / `search_document:`). |
+| **`all-MiniLM-L6-v2`** | 384 | No per-token API charge (self-hosted) | ~42 (Lower tier) | 256 tokens | Extremely fast and lightweight; weak on long texts and complex domains. |
+| **`all-mpnet-base-v2`** | 768 | No per-token API charge (self-hosted) | ~57.8 | 512 tokens | Stronger semantic depth and higher baseline accuracy than MiniLM; excellent local baseline. |
+| **`nomic-embed-text-v1.5`** | 768 (Matryoshka: down to 64) | No per-token API charge (self-hosted) | ~62.3 | 8,192 tokens | Open-source, long context, excellent performance-to-size ratio. Requires prompt prefixes (`search_query:` / `search_document:`). |
 | **`text-embedding-3-small`** | 1,536 (flexible) | ~$0.00002 / doc ($0.02 / 1M tokens) | ~62.3 | 8,192 tokens | Cost-effective API model, fast, strong general performance. |
 
 ---
@@ -45,7 +45,7 @@ Using a custom 20-sentence corpus and 5 semantic queries, we compared `all-MiniL
 | **4. Reducing storage size** | 0.60 | No | Divergence: MiniLM ranked Quantization (#7) first; MPNet ranked Vector Databases (#0) first. |
 | **5. Max token limit** | 0.80 | Yes | Identical top score (0.590) on doc 15. |
 
-* **Average Overlap@5:** **0.76**
+* **Average Overlap@5:** **0.76** (mean of 5 queries over a 20-sentence corpus: a small, hand-built sample, so indicative only)
 * **Mean Cross-Rank:** ~1.2 to 1.4 (When one model picks a top-1 document, the other model ranks it on average within the top 1.5 results).
 
 ---
@@ -71,3 +71,12 @@ Using a custom 20-sentence corpus and 5 semantic queries, we compared `all-MiniL
 While a high-performing model improves semantic matching, **how you chunk the text is usually more critical to retrieval success**. 
 - If your chunking strategy splits sentences mid-thought, isolates context from necessary definitions, or exceeds the model's optimal window, no embedding model can retrieve what isn't properly captured. 
 - Effective chunking paired with a solid mid-tier model almost always outperforms a state-of-the-art model applied to poorly segmented text.
+
+---
+
+## Status / Correction (7 Dec 2026)
+
+- **Sample size:** the overlap table is 20 sentences and 5 queries (hand-built), so it's indicative only. "Disagreement almost exclusively lives in ranks 4–5" isn't supported by it: Query 4 disagrees at rank 1.
+- **Syllabus mismatch:** the task was a local model vs Titan on 200 docs and 10 queries. This run compares MiniLM with MPNet; Titan was not compared.
+- **Model table:** the "MTEB Retrieval / Score" column may mix metrics (MiniLM's ~42 looks like a Retrieval-task score, the others like overall averages) and none of it was re-checked against the leaderboard. Check it before relying on it. The `text-embedding-3-small` price was also not re-verified.
+- **Cost wording:** "Free (Self-hosted)" is now "No per-token API charge (self-hosted)". Running locally still costs hardware and power.

@@ -29,7 +29,7 @@ Note:
 - **Filtering** — key-value metadata (string/number/bool/list), not SQL.
 - **Latency** — sub-second for infrequent queries, ~100 ms for frequent.
 - **Operational burden** — zero infrastructure; you create a vector bucket + index.
-- **Limits** — batch writes (not instant), top-K capped, no native BM25/hybrid inside S3 Vectors itself.
+- **Limits** — batch writes (not instant), top-K capped, no native BM25/hybrid inside S3 Vectors itself. **Correction (7 Dec 2026):** the "no native BM25/hybrid" part is stale. S3 Vectors now supports BM25 full-text and hybrid (RRF) search on `ENHANCED` indexes (AWS announcement, 16 Nov 2026). Check the current limits page.
 - **Bedrock KB** — supported as a vector store.
 
 ### OpenSearch Serverless (vector search collections)
@@ -67,8 +67,8 @@ https://docs.aws.amazon.com/AmazonRDS/latest/AuroraUserGuide/AuroraPostgreSQL.Ve
 Focus on:
 - `CREATE EXTENSION vector` — same pgvector extension you already run locally.
 - HNSW index with `vector_cosine_ops` — same index type from Day 31.
-- How Aurora backs a **Bedrock Knowledge Base** (reading only — Bedrock is blocked
-  in this account; skip hands-on KB setup).
+- How Aurora backs a **Bedrock Knowledge Base** (reading only. Bedrock access has worked since about Day 6, but a
+  hands-on KB setup would create a vector store that bills while idle, so skip it today).
 - **Cost model** — Aurora Serverless v2 ACU-hours, or provisioned instance-hours.
   Billed whether queried or not.
 

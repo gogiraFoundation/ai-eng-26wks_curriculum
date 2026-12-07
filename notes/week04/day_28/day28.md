@@ -16,7 +16,7 @@
 - [x] Exam-map notes: **3.1.7**, **3.3**, **4.3.8**
 - [x] Confirm budget / spend limit has not fired
 - [x] Tag `gateway-v1.0`
-- [x] Destroy or scale gateway stack to zero — n/a (no ECS service; OIDC pending root)
+- [x] Destroy or scale gateway stack to zero — n/a (no ECS service; OIDC pending root) (nothing to tear down: no ECS stack was created)
 - [x] Note Day 27 blocker: OIDC/IAM bootstrap requires root (`CreateOpenIDConnectProvider` denied for IAM user)
 - [x] Ship evidence: Docker `gateway:day27` + Bedrock SSE smoke + workflow/bootstrap scripts in repo
 - [x] Self-check answered below
@@ -27,6 +27,7 @@
 
 > p95 latency: **305 ms**  
 > Cost / 1k requests: **~$0.00160 USD**  
+> Caveat (7 Dec 2026): 20 calls, prompts of about 10 input and 6 output tokens, measured from local Docker, not from a deployed service. The p95 of 20 samples is close to the maximum, so treat it as indicative. The cost is an estimate from list prices (checked: 9.55 × $0.046/M + 6.3 × $0.184/M ≈ $0.0000016 per request).  
 > Method: 20 × `POST /chat` with Nova Micro (`eu.amazon.nova-micro-v1:0`), unique prompts; p95 of `usage.latency_ms`; cost from mean tokens × EU CRIS rates (~$0.046 / 1M in, ~$0.184 / 1M out, LiteLLM Nov 2026)
 
 ## README checklist (40m)

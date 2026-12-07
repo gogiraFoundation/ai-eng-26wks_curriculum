@@ -14,7 +14,7 @@
 - [x] Implemented HTML parser: section-aware text blocks derived from heading hierarchy
 - [x] Added SHA-256 `doc_hash` computation from source file content
 - [x] Emitted JSONL with all five required fields per record
-- [x] Validated output against sample PDF and HTML documents
+- [ ] Validated output against sample PDF and HTML documents — PDF only: `artifacts/parsed.jsonl` has 11 records, all from one PDF (pages 1–11). There is no HTML sample or HTML output in the repo
 
 ## Experiment rules
 
@@ -37,3 +37,9 @@ src/
       sample.html
   chunking/
     chunking.py
+
+## Status / Correction (7 Dec 2026)
+
+- **Samples.** `src/parsing/samples/` holds the pre-existing `AI Engineer Roadmap 26-Week Plan (AWS Track).pdf` plus thirty synthetic fixtures listed in `src/parsing/samples/README.md`. The three `BATCH-*.pdf` scans were removed from the working tree on 7 Dec 2026 (they remain in git history until the deletion is committed and pushed). There is still no `sample.html`.
+- **Scope.** pypdf and BeautifulSoup only. The syllabus asked for Docling or PyMuPDF, tables kept as structure, and 10 mixed documents; none of that is implemented.
+- **Whitespace.** `parse_pdf` collapses all whitespace (`re.sub(r"\s+", " ", …)`), so newlines are gone before chunking. The recursive chunker's `"\n## "`, `"\n\n"` and `"\n"` separators then never apply to this JSONL, and `batch_ingest.py` falls back to sentence and word splits. `lambda_handler.py` extracts text without that cleaning.

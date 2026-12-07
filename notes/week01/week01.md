@@ -3,6 +3,8 @@
 **Dates:** Mon 26 Oct – Sun 1 Nov 2026
 **Deliverable:** `llm-cli` v0.1, a CLI chatbot with two backends and streaming
 
+> **Status (7 Dec 2026):** Week complete. `llm-cli` v0.1 shipped (tag `llm-cli-v0.1`). The Week 1 checklist below was reconciled against the repo. Day 1 reading and tokeniser items have no evidence in this file and stay unticked.
+
 ## Schedule
 
 | Day | Date | Topic | Task |
@@ -54,14 +56,14 @@ Each model uses its own tokenizer, and each tokenizer splits text into different
 
 ## Week 1 checklist
 
-- [ ] Repo `ai-eng-26wk` created
+- [x] Repo `ai-eng-26wk` created — repo is named `ai-eng-26wks_curriculum`
 - [x] AWS billing alarm and budget set (`MonthlyCostBudget` $50, `My Zero-Spend Budget` $1)
-- [ ] MFA on, SSO profile named, no keys committed
-- [ ] `src/bedrock_chat.py` prints tokens, latency and cost
-- [ ] `--temperature` and `--stream` flags added, variance table saved
-- [ ] `llm-cli chat --provider bedrock|direct` works with streaming
-- [ ] `llm-cli` v0.1 tagged and pushed
-- [ ] `notes/exam-map.md` created
+- [ ] MFA on, SSO profile named, no keys committed — no keys found in tracked files (7 Dec 2026); MFA and SSO are still unticked in `infra/aws_setup.md`
+- [ ] `src/bedrock_chat.py` prints tokens, latency and cost — file is not in the repo; the Bedrock call lives in `src/llm_cli/providers/bedrock.py`
+- [x] `--temperature` and `--stream` flags added, variance table saved — Day 4, `src/local/llm_client.py` (local Ollama); `llm_cli` has `--temperature` and always streams
+- [x] `llm-cli chat --provider bedrock|direct` works with streaming — Day 6 live smoke, see `notes/week01/day_06/`
+- [x] `llm-cli` v0.1 tagged and pushed — tag `llm-cli-v0.1`
+- [x] `notes/exam-map.md` created — lives at `notes/exams/exam-map.md`
 
 ## Sunday review
 

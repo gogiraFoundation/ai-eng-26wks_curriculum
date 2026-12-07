@@ -47,6 +47,8 @@ src/
 | **HNSW ANN (`ef_search=40`)** | 20 | 0.900 | 0.780 | ~0.85 |
 | **HNSW ANN (`ef_search=100`)** | 20 | 0.950 | 0.820 | ~1.40 |
 
+> **Status / Correction (7 Dec 2026):** this file holds two result sets that disagree. This table shows Recall@5 0.900 / 0.950 and MRR 0.78 / 0.82 for HNSW, and 0.850 MRR for exact scan. The "Measured Results" table further down shows Recall@5 1.000 and MRR 0.975 for all three modes. The repo saves no evaluation output, so the files can't show which is current: re-run `eval_recall.py` and keep one table. Both come from 300 rows (20 core documents plus 280 near-identical templated distractors) and 20 queries with one target document each, so Recall@5 is "was the target in the top 5" over 20 queries, and one query moves it by 0.05. The "ground truth" is the expected `doc_id`; the exact-scan row is scored the same way, which is why its MRR isn't 1.0. The "~14x speedup" below is from this first table; the second table shows HNSW no faster than exact scan at 300 rows. Also, as committed, `eval_recall.py` posts a bare JSON list to `/ingest`, but `search_api.py` now expects `{"docs": [...]}` (changed in `fb9cd76`), so the harness would get a 422 until it is updated. Both tables predate that change.
+
 ### Observation & Breakdown
 
 * **Throughput & Latency:** HNSW delivered a ~14x latency speedup over exact sequential scan while maintaining strong semantic alignment.
@@ -67,6 +69,7 @@ python -m uvicorn src.vectors_search.search_api:app --reload --port 8000
 
 # Terminal 2 — Run the Recall evaluation script
 PYTHONPATH=src .venv/bin/python src/vectors_search/eval_recall.py --endpoint http://localhost:8000/search
+```
 
 ### 2. Evaluation Script: 20 Queries & `Recall@5` (`src/vectors_search/eval_recall.py`)
 An automated benchmark harness evaluating retrieval accuracy and speed against `http://localhost:8000/search`:
@@ -77,6 +80,8 @@ An automated benchmark harness evaluating retrieval accuracy and speed against `
 ---
 
 ### 3. Measured Results (300 Documents, 20 Queries)
+
+> **Note (7 Dec 2026):** "warm" is slower than "cold" for both HNSW rows (11.444 → 14.812 ms and 14.200 → 18.149 ms). Only the exact-scan row (48.915 → 11.728 ms) fits the cold-cache story below, which also leaves the HNSW rows unexplained. With one pass of 20 queries per cell, run order and noise are likely, but that is untested. The "~37 ms cold-start overhead" applies to the exact-scan row only.
 
 | Search Mode | Mean Recall@5 | Mean MRR | Avg Latency (Cold Run) | Avg Latency (Warm Run) |
 | :--- | :--- | :--- | :--- | :--- |

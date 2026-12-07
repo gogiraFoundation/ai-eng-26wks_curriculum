@@ -9,10 +9,10 @@
 ## Task status
 
 - [ ] Read Bedrock Prompt Management docs
-- [ ] `src/prompts/extract/v1.yaml` and `v2.yaml` with metadata
-- [ ] Loader: select prompt by name + version from config
-- [ ] Create prompt + version in Prompt Management; invoke via Converse
-- [ ] Pros/cons of files vs Prompt Management
+- [x] `src/prompts/extract/v1.yaml` and `v2.yaml` with metadata — plus `v3.yaml`
+- [x] Loader: select prompt by name + version from config — `src/prompts/loader.py` (`load_prompt(name, version)`)
+- [x] Create prompt + version in Prompt Management; invoke via Converse — per `notes/exams/exam-map.md` (`Q080HSE5OV:1` / `:2`) and `scripts/create_prompt_management_v1.py` / `_v2.py`; the live Bedrock side can't be re-checked from the repo
+- [x] Pros/cons of files vs Prompt Management — `day18_notes.md`
 - [ ] Self-check: roll back a bad prompt in under a minute
 
 ## Check yourself

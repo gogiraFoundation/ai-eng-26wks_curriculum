@@ -26,9 +26,9 @@ For the skeleton, `generate_fn` can return fixed valid JSON derived from nothing
 
 ## Status
 
-- [ ] Notes (this file)
-- [ ] `app:app` + `/extract`
-- [ ] curl in README
+- [x] Notes (this file)
+- [x] `app:app` + `/extract`
+- [x] curl in README — in `src/app/app.md`
 
 curl -sS -X POST 'http://127.0.0.1:8000/extract' \
   -H 'Content-Type: application/json' \
@@ -36,4 +36,4 @@ curl -sS -X POST 'http://127.0.0.1:8000/extract' \
 
 
 
-- [ ] Lab evidence in [day11.md](./day11.md)
+- [x] Lab evidence in [day11.md](./day11.md)

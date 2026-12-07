@@ -11,18 +11,24 @@ A 26-week, project-based plan to become an AI / LLM engineer and pass the **AWS 
 
 ## What is in this folder
 
-The plan below is the syllabus. Checked in so far:
+The plan below is the syllabus. Checked in so far (status as of 7 Dec 2026, Weeks 1–6):
 
 | Path | Contents |
 |------|----------|
-| `README.md` | This 26-week plan |
-| `infra/readme.md` | AWS account and CLI setup for `eu-north-1` |
-| `infra/aws_setup.md` | Setup checklist |
-| `infra/iam-setup/` | Least-privilege IAM group and role policies |
-| `notes/week01/week01.md` | Week 1 schedule |
-| `notes/week01/day_01/`, `notes/week01/day_02/` | Day notes |
+| `README.md` | This 26-week plan and the progress tracker (bottom of the file) |
+| `notes/week01/` … `notes/week06/` | Daily lab logs and notes, one folder per week; `notes/exams/exam-map.md` is the MLA-C02 exam map |
+| `src/llm_cli/`, `src/local/` | Week 1: CLI chatbot (Bedrock + Ollama) |
+| `src/extract/`, `src/schemas/`, `src/app/`, `src/tools_loop.py` | Week 2: invoice extraction, Pydantic schema, FastAPI `/extract`, tool loop |
+| `src/prompts/`, `scripts/`, `reports/` | Week 3: versioned prompts, benchmark scripts, cost and latency reports |
+| `src/gateway/`, `docker/`, `docker-compose.yml`, `.github/workflows/deploy-gateway.yml`, `infra/gateway/` | Week 4: LLM gateway, Docker image, deploy workflow and bootstrap scripts (live deploy not done) |
+| `src/embeddings/`, `src/vectors_search/`, `docs/adr-002-vector-store.md` | Week 5: embeddings, pgvector benchmark, hybrid search, search API |
+| `src/chunking/`, `src/parsing/`, `src/pii/`, `src/pipeline/`, `artifacts/` | Week 6: chunking, parsing, PII redaction, S3-triggered ingestion handler |
+| `tests/` | pytest suites: `week02/`, `week04/test_retries.py`, `test_pii_redaction.py` |
+| `.github/workflows/pytest.yml` | CI: runs `tests/week02/` only |
+| `infra/` | AWS account and CLI setup for `eu-north-1`, least-privilege IAM |
+| `docs/adr-001-deploy-target.md` | ECS Fargate vs Lambda decision |
 
-Later weeks in the plan are not in the tree yet.
+Weeks 7–26 are not in the tree yet.
 
 ---
 
@@ -210,22 +216,30 @@ FastAPI, Pydantic, pgvector or Qdrant, Redis, Docker, GitHub Actions, Langfuse, 
 ```text
 .
 ├── README.md
-├── infra/                 # AWS setup, IaC, teardown scripts
-├── notes/                 # daily notes (day-01-tokens.md, ...)
-├── guides/                # daily study guides
-├── weekly/                # one folder per week with its deliverable
-└── projects/
-    ├── 01-rag-service/
-    ├── 02-tool-agent/
-    └── 03-finetune-vs-api/
+├── docs/                  # ADRs (deploy target, vector store)
+├── infra/                 # AWS setup, IAM scripts, gateway bootstrap
+├── notes/                 # lab logs and notes, one folder per week (notes/weekNN/day_NN/)
+├── reports/               # benchmark and cost reports
+├── scripts/               # prompt and benchmark helper scripts
+├── src/                   # llm_cli, gateway, prompts, extract, embeddings, vectors_search,
+│                          # chunking, parsing, pii, pipeline
+├── tests/                 # pytest suites
+├── docker/, docker-compose.yml, .github/workflows/
+└── (planned, not created yet) guides/, weekly/, projects/01-rag-service, 02-tool-agent, 03-finetune-vs-api
 ```
 
 ## Progress tracker
 
+Legend: ✅ done · 🟡 partial · ⬜ not started. Last reviewed against the repo: 7 Dec 2026.
+
 | Week | Deliverable | Status | Link |
 |---|---|---|---|
-| 1 | CLI chatbot with streaming | ⬜ | |
-| 2 | FastAPI extraction endpoint | ⬜ | |
-| 3 | Prompt library and cost report | ⬜ | |
-| 4 | Deployed LLM gateway | ⬜ | |
-| 5–26 | _(add as you go)_ | ⬜ | |
+| 1 | CLI chatbot with streaming | ✅ Shipped (Bedrock and Ollama providers) | tag `llm-cli-v0.1` · [`src/llm_cli/`](src/llm_cli/) · [notes](notes/week01/week01.md) |
+| 2 | FastAPI extraction endpoint with tests | ✅ Shipped. Caveats: `/extract` still uses a stub generator; the tests use hand-written fixtures, not live model output | tag `extract-v0.1` · [`src/app/`](src/app/) · [notes](notes/week02/week2.md) |
+| 3 | Prompt library and cost report | ✅ Shipped | tag `prompts-v0.1` · [report](reports/prompt-cost-latency.md) · [notes](notes/week03/week_03.md) |
+| 4 | Deployed LLM gateway | 🟡 Gateway built, Dockerised and smoke-tested locally against Bedrock. **Not deployed:** the live ECS / GitHub OIDC deploy never ran (IAM user denied `iam:CreateOpenIDConnectProvider`; needs root or admin) | tag `gateway-v1.0` (local/Docker ship) · [`src/gateway/readme.md`](src/gateway/readme.md) · [notes](notes/week04/week_4.md) |
+| 5 | Semantic search API | 🟡 Days 29–32 and 34 done locally (embeddings, HNSW/IVFFlat benchmark, hybrid search, ADR-002, search API). Day 35 not done: exam-map, S3 Vectors trial and the `search-v0.1` tag | [`src/vectors_search/`](src/vectors_search/) · [ADR-002](docs/adr-002-vector-store.md) |
+| 6 | Automated ingestion pipeline | 🟡 Days 36–39 and 41 partly done as local code (chunking, parsing, PII redaction, Lambda handler). No live S3 run recorded, no pipeline tests, Day 42 not done, no `ingest-v1.0` tag | [`src/pipeline/`](src/pipeline/README.md) · [notes](notes/week06/README.md) |
+| 7–26 | _(not started)_ | ⬜ | |
+
+CI note: the `pytest` workflow installs `requirements-dev.txt` and runs `tests/week02/` only. Commit `fb9cd76` removed `pytest` from that file, which broke CI on 6 Dec 2026; `pytest` and `pytest-asyncio` are added back in the working tree (uncommitted until pushed).

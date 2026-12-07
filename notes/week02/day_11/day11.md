@@ -13,7 +13,7 @@
 - [x] `POST /extract` calling `extract_with_retry` (stub `generate_fn`)
 - [x] HTTP 422 path coded for exhausted retry (`HTTPException`); body errors use FastAPI 422
 - [x] Structured JSON logs: `request_id`, `retries`
-- [ ] Curl example copied into `src/app/app.md` / README
+- [x] Curl example copied into `src/app/app.md` / README — it is in `src/app/app.md`; not in the root README
 - [x] Self-check: why log a request id (see [day11_notes.md](./day11_notes.md))
 
 ## Results
