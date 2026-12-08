@@ -1,0 +1,82 @@
+[
+  {
+    "query": "How do I store cheap serverless vectors in eu-north-1?",
+    "relevant_ids": ["core_1"]
+  },
+  {
+    "query": "Does pgvector support HNSW indexes and iterative scans?",
+    "relevant_ids": ["core_2"]
+  },
+  {
+    "query": "OpenSearch Serverless compression ratio and latency",
+    "relevant_ids": ["core_3"]
+  },
+  {
+    "query": "Aurora PostgreSQL Bedrock Knowledge Base integration",
+    "relevant_ids": ["core_4"]
+  },
+  {
+    "query": "What causes error code ERR-9042 during index builds?",
+    "relevant_ids": ["core_5"]
+  },
+  {
+    "query": "How does IVFFlat partitioning work with Voronoi cells?",
+    "relevant_ids": ["core_6"]
+  },
+  {
+    "query": "Explain HNSW multi-layer skip graph routing",
+    "relevant_ids": ["core_7"]
+  },
+  {
+    "query": "How is cosine similarity calculated on unit vectors?",
+    "relevant_ids": ["core_8"]
+  },
+  {
+    "query": "Truncating embedding dimensions with Matryoshka learning",
+    "relevant_ids": ["core_9"]
+  },
+  {
+    "query": "Asymmetric search matching queries to document passages",
+    "relevant_ids": ["core_10"]
+  },
+  {
+    "query": "Running local transformers on Apple Silicon unified memory",
+    "relevant_ids": ["core_11"]
+  },
+  {
+    "query": "Best practices for document chunking in RAG pipelines",
+    "relevant_ids": ["core_12"]
+  },
+  {
+    "query": "Combining dense and sparse search with Reciprocal Rank Fusion",
+    "relevant_ids": ["core_13"]
+  },
+  {
+    "query": "Why use cross-encoders for reranking search results?",
+    "relevant_ids": ["core_14"]
+  },
+  {
+    "query": "How does text tokenization work in transformer models?",
+    "relevant_ids": ["core_15"]
+  },
+  {
+    "query": "Why normalize vectors for dot product similarity?",
+    "relevant_ids": ["core_16"]
+  },
+  {
+    "query": "Speeding up batch embedding generation",
+    "relevant_ids": ["core_17"]
+  },
+  {
+    "query": "Running PostgreSQL pgvector inside Docker containers",
+    "relevant_ids": ["core_18"]
+  },
+  {
+    "query": "How do strict order scans prevent filter starvation in HNSW?",
+    "relevant_ids": ["core_19"]
+  },
+  {
+    "query": "Evaluating models on the MTEB retrieval leaderboard",
+    "relevant_ids": ["core_20"]
+  }
+]
