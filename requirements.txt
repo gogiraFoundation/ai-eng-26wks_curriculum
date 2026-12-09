@@ -26,6 +26,12 @@ beautifulsoup4
 pypdf
 requests
 
+# evaluation
+bm25s[core]
+rank_bm25
+
+
+
 # PII
 presidio-analyzer
 presidio-anonymizer

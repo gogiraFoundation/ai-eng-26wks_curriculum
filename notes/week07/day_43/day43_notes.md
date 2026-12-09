@@ -1,9 +1,13 @@
 # Day 43 lab log: retrieval metrics (recall@k, MRR, nDCG)
 
+**Date:** Mon 7 Dec 2026 · 75 min  
 **Topic:** Retrieval metrics for the dense retriever: recall@k, MRR and nDCG  
 **Deliverable:** `eval/retrieval_eval.py` printing recall@5, recall@10 and MRR  
 **Code:** `eval/retrieval_eval.py` + `eval/queries.json`  
+**Syllabus refs:** [DataTalksClub LLM Zoomcamp](https://github.com/DataTalksClub/llm-zoomcamp) retrieval evaluation module; start from Day 34 eval, but keep today's labelled set and metrics under `eval/`  
 **Depends on:** Day 34 search API and core docs (`src/vectors_search/eval_recall.py`) · FastAPI on port 8000
+
+**Scope note:** The syllabus asks for a 50-query labelled set. This log used the Day 34 20-query set (`core_1`…`core_20`) so the live scorecard could run against the existing index. Expanding to 50 queries from the real corpus is still open.
 
 ---
 
@@ -15,12 +19,13 @@
 - [x] Stub run (`--stub`) for offline smoke test
 - [x] Live run against `http://localhost:8000/search` after seeding 20 core docs
 - [x] Harder run with `--seed --with-distractors` (300 docs: 20 core + 280 distractors)
+- [ ] Expand labelled set to 50 query → relevant chunk id pairs from the real corpus
 
 ---
 
 ## Experiment setup
 
-- **Retriever:** dense HNSW via FastAPI `POST /search` (`all-MiniLM-L6-v2`, normalised vectors)
+- **Retriever:** Dense HNSW via FastAPI `POST /search` (`all-MiniLM-L6-v2`, normalised vectors)
 - **Eval set:** 20 queries, one relevant `doc_id` each (so recall@k is binary: was the target in the top k?)
 - **Seed A:** 20 core documents from `CORE_DOCS` in `eval_recall.py`
 - **Seed B:** 20 core + 280 distractors (300 rows total)
@@ -80,7 +85,7 @@ nDCG@10   : 0.9315
 ```
 
 | Mode | Queries | Docs in index | Mean Recall@5 | Mean Recall@10 | Mean MRR | nDCG@10 |
-| --- | --- | --- | --- | --- | --- | --- |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | Stub (offline) | 2 | mock | 1.000 | 1.000 | 0.667 | — |
 | Live dense (core only) | 20 | 20 | 1.000 | 1.000 | 0.975 | — |
 | Live dense (core + 280 distractors) | 20 | 300 | 0.950 | 0.950 | 0.925 | 0.932 |
@@ -98,6 +103,14 @@ nDCG@10   : 0.9315
 
 ---
 
+## Self-check
+
+**Why is recall@k the first retrieval metric to watch for RAG?**
+
+If the relevant chunks never make the top-k, the generator cannot use them. Precision and nDCG only matter once recall is in a usable range.
+
+---
+
 ## Commands
 
 ```bash
@@ -111,4 +124,3 @@ python eval/retrieval_eval.py
 # Harder eval (core + 280 distractors)
 python eval/retrieval_eval.py --seed --with-distractors
 python eval/retrieval_eval.py --all-metrics
-```
