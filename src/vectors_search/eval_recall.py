@@ -71,7 +71,8 @@ def run_evaluation(endpoint: str):
     print("--- 1. INGESTING DATA (20 Core + 280 Distractors) ---")
     payload = CORE_DOCS + generate_distractors(280)
     base_url = endpoint.rsplit("/", 1)[0]
-    resp = requests.post(f"{base_url}/ingest", json=payload)
+    # search_api.IngestRequest expects {"docs": [...]}, not a bare list.
+    resp = requests.post(f"{base_url}/ingest", json={"docs": payload})
     resp.raise_for_status()
     print(f"Successfully ingested {resp.json()['ingested']} documents.")
 

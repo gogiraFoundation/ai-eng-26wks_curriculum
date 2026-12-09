@@ -6,6 +6,8 @@ Bedrock Converse is blocked on this account (`Error 002`). I practised the equiv
 
 This develops transferable skills, but does not replace practice with AWS authentication or the Bedrock Converse request/response format.
 
+> **Status / Correction (7 Dec 2026):** Historical note. Bedrock `Error 002` cleared around Day 6 (see `notes/week01/day_06/day6.md`) and Weeks 3–4 used Nova on Bedrock. "Blocked" here, and in takeaway 6, describes 28 Oct only.
+
 ## Setup
 
 - Start `ollama serve` if Ollama is not already running.

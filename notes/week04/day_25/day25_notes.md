@@ -20,7 +20,7 @@
 |---|---|---|
 | FastAPI + uvicorn SSE | Natural | Needs Web Adapter / custom runtime |
 | Cold start | Low once warm task | Higher after idle |
-| Idle cost | Task bills while running | ~£0 idle |
+| Idle cost | Task bills while running | no idle compute charge (pay per invoke) |
 | Redis | Sidecar or ElastiCache | External only |
 | Study budget | Tear down after Day 27 | Cheaper idle, worse SSE shape |
 

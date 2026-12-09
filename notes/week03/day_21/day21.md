@@ -7,12 +7,14 @@
 
 ## Task status
 
-- [ ] One-page token economics explainer (own words + Day 17/20 evidence)
+- [x] One-page token economics explainer (own words + Day 17/20 evidence) — `notes/week03/day_21/token-economics.md`
 - [ ] Skill Builder: Foundations of Prompt Engineering (second half)
-- [ ] exam-map: 3.3.7, 4.2.9, 4.2.10 with Week 3 evidence
+- [x] exam-map: 3.3.7, 4.2.9, 4.2.10 with Week 3 evidence — see `notes/exams/exam-map.md`
 - [ ] Weekly review (done / waiting on Bedrock / carries to Week 4)
-- [ ] Push + tag `prompts-v0.1`
+- [x] Push + tag `prompts-v0.1` — tag `prompts-v0.1` exists
 - [ ] Self-check: two sentences for a product manager
+
+> **Status (7 Dec 2026):** the weekly review and the Skill Builder item have no evidence in the repo (`day21_notes.md` is empty), so they stay unticked.
 
 ## Time box (~2 h)
 

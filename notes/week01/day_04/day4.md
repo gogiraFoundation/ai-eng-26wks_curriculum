@@ -11,7 +11,7 @@
 - [x] `--temperature` and `--stream` flags
 - [x] Variance table across temperatures
 - [x] Streaming smoke test at temperature 1.0
-- [ ] Repeat on Bedrock Converse when `Error 002` clears
+- [ ] Repeat on Bedrock Converse when `Error 002` clears — **Correction (7 Dec 2026):** `Error 002` cleared around Day 6. A Bedrock repeat of this temperature-variance run is not recorded in the repo, so this stays TODO.
 
 ## Results summary
 

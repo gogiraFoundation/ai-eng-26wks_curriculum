@@ -10,7 +10,7 @@
 
 - [ ] Read Anthropic: Effective context engineering for AI agents
 - [ ] Skim tutorial chapters on structure / separating data from instructions
-- [ ] Write `src/prompts/README.md` (5–8 bullets)
+- [x] Write `src/prompts/README.md` (5–8 bullets) — 8 bullets
 - [ ] Self-check: what belongs in system vs retrieved context?
 
 ## Commands / links

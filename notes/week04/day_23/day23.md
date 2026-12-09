@@ -10,11 +10,11 @@
 ## Task status
 
 - [ ] Read Builders’ Library (timeouts, retries, jitter, idempotency)
-- [ ] `resilience.py`: per-attempt timeout, capped exp backoff + full jitter
-- [ ] Retry only throttling / 5xx (never 4xx client errors)
-- [ ] Non-streaming `POST /chat` + `Idempotency-Key` header
-- [ ] Unit test: 2 throttles then success; assert attempts + delay bounds
-- [ ] Self-check: why jitter; which errors never retry
+- [x] `resilience.py`: per-attempt timeout, capped exp backoff + full jitter — `src/gateway/resilience.py`
+- [x] Retry only throttling / 5xx (never 4xx client errors) — `_is_retryable_message` in `main.py`; `FatalError` is never retried
+- [x] Non-streaming `POST /chat` + `Idempotency-Key` header — the store is an in-memory dict in `main.py`: per process, unbounded, lost on restart
+- [x] Unit test: 2 throttles then success; assert attempts + delay bounds — `tests/week04/test_retries.py`, 2 passed (7 Dec 2026)
+- [x] Self-check: why jitter; which errors never retry — `day23_notes.md`
 
 ## Rules of thumb
 

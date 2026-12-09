@@ -8,6 +8,8 @@
 **Repo:** `gogiraFoundation/ai-eng-26wks_curriculum`  
 **Free resources:** [GitHub OIDC → AWS](https://docs.github.com/en/actions/deployment/security-hardening-your-deployments/configuring-openid-connect-in-amazon-web-services) · [AWS Security Blog: IAM + GitHub OIDC](https://aws.amazon.com/blogs/security/use-iam-roles-to-connect-github-actions-to-actions-in-aws/) · [ECS developer guide](https://docs.aws.amazon.com/AmazonECS/latest/developerguide/Welcome.html) · [CDK v2](https://docs.aws.amazon.com/cdk/v2/guide/home.html)
 
+> **Status / Correction (7 Dec 2026):** Not done. The IAM user was denied `iam:CreateOpenIDConnectProvider`, so the OIDC provider and deploy role were never created and no ECR repository, ECS service or live URL exists. In the repo: `.github/workflows/deploy-gateway.yml` (never run), `infra/gateway/bootstrap-iam.sh` and `bootstrap-ecs.sh` (written; no record of running them), and the Docker image built and run locally. The boxes below stay unticked until a deploy runs; "scale to 0" is n/a because nothing was created. Day 28 records the same blocker.
+
 ## Task status
 
 - [ ] Confirm spend limit / budget alarm (AWS Settings → Billing)

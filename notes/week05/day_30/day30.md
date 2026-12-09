@@ -30,7 +30,7 @@ To measure how differently models rank retrieval results, we ran a side-by-side 
 | **4. Reducing storage size** | 0.60 | No | Divergence: MiniLM ranked Quantization (#7) first; MPNet ranked Vector Databases (#0) first. |
 | **5. Max token limit** | 0.80 | Yes | Identical top score (0.590) on doc 15. |
 
-* **Average Overlap@5:** **0.76**
+* **Average Overlap@5:** **0.76** (mean of 5 queries over a 20-sentence corpus: a small, hand-built sample, so indicative only)
 * **Mean Cross-Rank:** ~1.2 to 1.4 (When one model picks a top-1 document, the other model ranks it on average within the top 1.5 results).
 
 ---
@@ -55,3 +55,11 @@ Query 4 (*"Reducing vector storage size without losing accuracy"*) was the sole 
 
 * **The Limitation of Overlap@5:** Overlap@5 treats rank-1 and rank-5 as equally valuable. In a 1:1 mapping corpus, top-1 alignment matters far more than tail overlap. 
 * **The Better Approach:** Metrics like **Mean Reciprocal Rank (MRR)** or **Normalized Discounted Cumulative Gain (NDCG@k)** weight matches by exact position, providing a sharper picture of retrieval quality than raw set intersection.
+
+---
+
+## Status / Correction (7 Dec 2026)
+
+- **Sample size:** 20 sentences and 5 queries. The 0.76 average moves by 0.04 per overlapping document on a single query, so don't read it as a model ranking.
+- **"Disagreement lives in ranks 4–5":** not supported by the table above. Query 4 disagrees at rank 1, and Query 1 swaps ranks 1 and 2. With 5 queries, treat the claim as a hypothesis.
+- **Syllabus mismatch:** the Day 30 task was a local model vs Titan on 200 docs and 10 queries. This run compares two local models (MiniLM vs MPNet) on 20 sentences and 5 queries; Titan was not compared.

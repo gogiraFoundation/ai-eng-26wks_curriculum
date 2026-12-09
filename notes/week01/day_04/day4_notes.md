@@ -2,7 +2,7 @@
 
 **Topic:** temperature, top-p, max tokens, streaming  
 **Lab log (measured runs):** [day4.md](./day4.md)  
-**Script:** `src/local/llm_client.py` (Ollama native `/api/chat`; Bedrock still blocked with `Error 002`)
+**Script:** `src/local/llm_client.py` (Ollama native `/api/chat`; Bedrock was blocked with `Error 002` when this was written; it cleared around Day 6)
 
 Flags control *how* the model samples the next token and *how* the client receives tokens. They do not change the model weights.
 

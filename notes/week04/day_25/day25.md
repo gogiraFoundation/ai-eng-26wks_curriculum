@@ -10,10 +10,10 @@
 ## Task status
 
 - [ ] Docker Get started refresh
-- [ ] Multi-stage `Dockerfile` + `.dockerignore`; run as non-root
-- [ ] Local smoke: `docker build` + `docker run` (Ollama via `host.docker.internal`)
-- [ ] ADR: ECS Fargate vs Lambda (streaming, cold start, idle cost)
-- [ ] Self-check: when Lambda is a poor fit for streaming LLM responses
+- [x] Multi-stage `Dockerfile` + `.dockerignore`; run as non-root — `docker/dockerfile` (two stages, `USER appuser`) and `.dockerignore`
+- [x] Local smoke: `docker build` + `docker run` (Ollama via `host.docker.internal`) — Day 28 records a Docker + Bedrock SSE smoke (`gateway:day27`); an Ollama-via-`host.docker.internal` run isn't recorded
+- [x] ADR: ECS Fargate vs Lambda (streaming, cold start, idle cost) — `docs/adr-001-deploy-target.md`
+- [x] Self-check: when Lambda is a poor fit for streaming LLM responses — `day25_notes.md`
 
 ## Platform notes
 
