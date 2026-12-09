@@ -13,8 +13,10 @@
 ## Run
 
 ```bash
-docker run -d --name pgvector-bench -e POSTGRES_PASSWORD=postgres -p 5433:5432 pgvector/pgvector:pg17
-python -m uvicorn src.vectors_search.search_api:app --port 8000
+bash scripts/week05/up-pgvector.sh
+bash scripts/week05/run-search-api.sh   # port 8001
+# or: docker compose up -d pgvector
+#      python -m uvicorn src.vectors_search.search_api:app --port 8001
 ```
 
 See the Day 30–34 notes for results; the Day 34 note currently has two result tables that disagree.

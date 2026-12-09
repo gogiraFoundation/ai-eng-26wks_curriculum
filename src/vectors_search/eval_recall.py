@@ -126,6 +126,6 @@ def run_evaluation(endpoint: str):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--endpoint", default="http://localhost:8000/search", help="FastAPI search endpoint URL")
+    parser.add_argument("--endpoint", default="http://127.0.0.1:8001/search", help="FastAPI search endpoint URL")
     args = parser.parse_args()
     run_evaluation(args.endpoint)

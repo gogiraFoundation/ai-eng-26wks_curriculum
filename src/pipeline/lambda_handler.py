@@ -4,6 +4,7 @@
 import json
 import os
 from pathlib import Path
+from urllib.parse import unquote_plus
 
 import boto3
 import requests
@@ -50,6 +51,8 @@ def _handle_created(bucket: str, key: str) -> int:
                     "doc_id": f"{doc_hash[:12]}_p{page_num}_c{chunk.index}",
                     "content": chunk.text,
                     "category": "s3_event_document",
+                    "source_key": key,
+                    "chunk_index": chunk.index,
                     "metadata": {
                         "source": key,
                         "doc_hash": doc_hash,
@@ -67,8 +70,11 @@ def _handle_created(bucket: str, key: str) -> int:
 
         for start in range(0, len(payload), POST_BATCH_SIZE):
             batch = payload[start:start + POST_BATCH_SIZE]
+            # search_api.IngestRequest expects {"docs": [...]}, not a bare list.
             resp = requests.post(
-                f"{API_BASE}/ingest", json=batch, timeout=HTTP_TIMEOUT
+                f"{API_BASE}/ingest",
+                json={"docs": batch},
+                timeout=HTTP_TIMEOUT,
             )
             resp.raise_for_status()
 
@@ -105,7 +111,8 @@ def lambda_handler(event, context):
     for record in event.get("Records", []):
         event_name = record.get("eventName", "")
         bucket = record["s3"]["bucket"]["name"]
-        key = record["s3"]["object"]["key"]
+        # S3 event keys are URL-encoded (spaces as + / %20).
+        key = unquote_plus(record["s3"]["object"]["key"])
 
         try:
             if event_name.startswith("ObjectCreated"):

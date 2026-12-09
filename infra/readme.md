@@ -202,6 +202,13 @@ bash infra/run-setup.sh
 
 The Arn from `aws sts get-caller-identity` must end in `:root`. See `iam-setup/README.md`.
 
+Week 2–6 lab runners (session login, local services, smokes) live under [`scripts/`](../scripts/README.md):
+
+```bash
+bash scripts/session-start.sh
+bash scripts/session-end.sh
+```
+
 ## 9. Teardown
 
 Hourly resources, from the repo root. The second command needs root:
