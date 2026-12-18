@@ -12,3 +12,6 @@ __pycache__/
 *.py[cod]
 *$py.class
 .venv/
+
+# Generated export of CORE_DOCS for Bedrock Knowledge Base (eval/export_core_docs.py)
+data/core_docs_export/

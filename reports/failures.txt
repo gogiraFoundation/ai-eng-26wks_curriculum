@@ -1,0 +1,154 @@
+== bm25 ==
+[exact_id] #30 rank=2
+   q:     What was the verification latency target under SLA-VT-01?
+   gold:  ['core_42']
+   top-1: core_43
+[version_conflict] #59 rank=2
+   q:     What electricity rates apply from January 2027?
+   gold:  ['core_60']
+   top-1: core_59
+[version_conflict] #60 rank=2
+   q:     Current first response target for priority 1 support tickets
+   gold:  ['core_111']
+   top-1: core_110
+[version_conflict] #62 rank=2
+   q:     What is the latest verification latency target in effect?
+   gold:  ['core_43']
+   top-1: core_42
+[cross_lingual] #84 rank=>10
+   q:     Notice period to end the French framework services contract
+   gold:  ['core_119']
+   top-1: core_74
+[cross_lingual] #85 rank=>10
+   q:     How many QR labels were made for the olive oil batch?
+   gold:  ['core_120']
+   top-1: core_96
+
+== dense ==
+[exact_id] #23 rank=2
+   q:     Net quantity of batch certificate VT-B07-0042
+   gold:  ['core_37']
+   top-1: core_36
+[exact_id] #24 rank=2
+   q:     Total due on INV-2026-004471
+   gold:  ['core_64']
+   top-1: core_65
+[exact_id] #25 rank=2
+   q:     Which invoice carries purchase order PO-48817?
+   gold:  ['core_63']
+   top-1: core_71
+[exact_id] #27 rank=7
+   q:     What happened in adverse event report AE-2026-0381?
+   gold:  ['core_94']
+   top-1: core_98
+[exact_id] #29 rank=7
+   q:     NC-2026-07 corrective action due date
+   gold:  ['core_54']
+   top-1: core_76
+[exact_id] #30 rank=2
+   q:     What was the verification latency target under SLA-VT-01?
+   gold:  ['core_42']
+   top-1: core_43
+[exact_id] #31 rank=4
+   q:     Governing law in MSA-0522
+   gold:  ['core_75']
+   top-1: core_76
+[version_conflict] #59 rank=2
+   q:     What electricity rates apply from January 2027?
+   gold:  ['core_60']
+   top-1: core_59
+[version_conflict] #60 rank=2
+   q:     Current first response target for priority 1 support tickets
+   gold:  ['core_111']
+   top-1: core_110
+[version_conflict] #62 rank=2
+   q:     What is the latest verification latency target in effect?
+   gold:  ['core_43']
+   top-1: core_42
+[near_duplicate] #63 rank=2
+   q:     Compressed air leakage percentage in the 2026 survey of Plant 2
+   gold:  ['core_56']
+   top-1: core_55
+[near_duplicate] #66 rank=2
+   q:     What should I do if I miss a Zolvarin 40 mg dose?
+   gold:  ['core_92']
+   top-1: core_91
+[near_duplicate] #67 rank=2
+   q:     Should Zolvarin 20 mg be taken with food?
+   gold:  ['core_91']
+   top-1: core_92
+[near_duplicate] #70 rank=2
+   q:     Frozen peas lot of 12,000 kg produced on line 2
+   gold:  ['core_36']
+   top-1: core_37
+[multi_hop] #74 rank=3
+   q:     What dose was the patient on in AE-2026-0381 and what is the maximum daily dose of that st
+   gold:  ['core_92', 'core_94']
+   top-1: core_98
+[multi_hop] #75 rank=2
+   q:     Who is the quality manager on the frozen peas lot made on line 3 and what grade did that p
+   gold:  ['core_105', 'core_37']
+   top-1: core_36
+[cross_lingual] #84 rank=>10
+   q:     Notice period to end the French framework services contract
+   gold:  ['core_119']
+   top-1: core_75
+[cross_lingual] #85 rank=4
+   q:     How many QR labels were made for the olive oil batch?
+   gold:  ['core_120']
+   top-1: core_109
+
+== hybrid ==
+[exact_id] #23 rank=2
+   q:     Net quantity of batch certificate VT-B07-0042
+   gold:  ['core_37']
+   top-1: core_36
+[exact_id] #30 rank=2
+   q:     What was the verification latency target under SLA-VT-01?
+   gold:  ['core_42']
+   top-1: core_43
+[exact_id] #31 rank=2
+   q:     Governing law in MSA-0522
+   gold:  ['core_75']
+   top-1: core_76
+[version_conflict] #59 rank=2
+   q:     What electricity rates apply from January 2027?
+   gold:  ['core_60']
+   top-1: core_59
+[version_conflict] #60 rank=2
+   q:     Current first response target for priority 1 support tickets
+   gold:  ['core_111']
+   top-1: core_110
+[version_conflict] #62 rank=2
+   q:     What is the latest verification latency target in effect?
+   gold:  ['core_43']
+   top-1: core_42
+[near_duplicate] #63 rank=2
+   q:     Compressed air leakage percentage in the 2026 survey of Plant 2
+   gold:  ['core_56']
+   top-1: core_55
+[near_duplicate] #66 rank=2
+   q:     What should I do if I miss a Zolvarin 40 mg dose?
+   gold:  ['core_92']
+   top-1: core_91
+[near_duplicate] #70 rank=2
+   q:     Frozen peas lot of 12,000 kg produced on line 2
+   gold:  ['core_36']
+   top-1: core_37
+[multi_hop] #74 rank=2
+   q:     What dose was the patient on in AE-2026-0381 and what is the maximum daily dose of that st
+   gold:  ['core_92', 'core_94']
+   top-1: core_91
+[multi_hop] #75 rank=2
+   q:     Who is the quality manager on the frozen peas lot made on line 3 and what grade did that p
+   gold:  ['core_105', 'core_37']
+   top-1: core_36
+[cross_lingual] #84 rank=>10
+   q:     Notice period to end the French framework services contract
+   gold:  ['core_119']
+   top-1: core_75
+[cross_lingual] #85 rank=5
+   q:     How many QR labels were made for the olive oil batch?
+   gold:  ['core_120']
+   top-1: core_109
+

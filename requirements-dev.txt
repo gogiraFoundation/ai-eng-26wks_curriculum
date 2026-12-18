@@ -35,3 +35,7 @@ psycopg-pool
 # Testing
 pytest>=8.2
 pytest-asyncio>=0.24
+
+# evaluation
+bm25s[core]
+rank_bm25
