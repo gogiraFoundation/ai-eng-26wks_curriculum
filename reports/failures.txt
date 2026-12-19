@@ -107,10 +107,6 @@
    q:     What was the verification latency target under SLA-VT-01?
    gold:  ['core_42']
    top-1: core_43
-[exact_id] #31 rank=2
-   q:     Governing law in MSA-0522
-   gold:  ['core_75']
-   top-1: core_76
 [version_conflict] #59 rank=2
    q:     What electricity rates apply from January 2027?
    gold:  ['core_60']
@@ -131,10 +127,6 @@
    q:     What should I do if I miss a Zolvarin 40 mg dose?
    gold:  ['core_92']
    top-1: core_91
-[near_duplicate] #70 rank=2
-   q:     Frozen peas lot of 12,000 kg produced on line 2
-   gold:  ['core_36']
-   top-1: core_37
 [multi_hop] #74 rank=2
    q:     What dose was the patient on in AE-2026-0381 and what is the maximum daily dose of that st
    gold:  ['core_92', 'core_94']
@@ -146,7 +138,7 @@
 [cross_lingual] #84 rank=>10
    q:     Notice period to end the French framework services contract
    gold:  ['core_119']
-   top-1: core_75
+   top-1: core_74
 [cross_lingual] #85 rank=5
    q:     How many QR labels were made for the olive oil batch?
    gold:  ['core_120']
