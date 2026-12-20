@@ -1,0 +1,1 @@
+**Day 50, grounding and citations (75 min):** read the intro to the [RAG paper](https://arxiv.org/abs/2005.11401), then write a prompt that answers only from numbered context and cites `[n]`. Check afterwards that every citation number exists, and log sentences with no citation. The task was for `/ask` to return the answer plus the cited chunks with their source URLs.
