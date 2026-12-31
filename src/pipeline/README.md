@@ -2,6 +2,8 @@
 
 **Status (7 Dec 2026):** local code only. No live S3 → Lambda run is recorded, nothing is deployed, and there is no `ingest-v1.0` tag.
 
+Local runner: `bash scripts/week06/run-local-pipeline.sh` (search API on port 8001). AWS S3→Lambda runners are deferred; see `scripts/README.md`.
+
 ## What is here
 
 - `lambda_handler.py`: S3 event handler.
@@ -18,8 +20,8 @@ S3 event → lambda_handler → pypdf → redact_pii → recursive_chunking → 
 
 ## Known gaps (flagged, not fixed)
 
-- The handler POSTs a bare list, but `src/vectors_search/search_api.py` expects `{"docs": [...]}`.
-- S3 event keys are URL-encoded and the handler doesn't decode them.
+- ~~The handler POSTs a bare list~~ fixed: both `lambda_handler` and `batch_ingest` POST `{"docs": [...]}`.
+- ~~S3 event keys are URL-encoded~~ fixed: `unquote_plus` on object keys.
 - No handling of lifecycle expiry (`s3:LifecycleExpiration:*`) and no reconciliation job.
 - PDF only; no IaC, packaging, `moto` test or Step Functions.
 

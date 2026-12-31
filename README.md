@@ -220,7 +220,7 @@ FastAPI, Pydantic, pgvector or Qdrant, Redis, Docker, GitHub Actions, Langfuse, 
 ├── infra/                 # AWS setup, IAM scripts, gateway bootstrap
 ├── notes/                 # lab logs and notes, one folder per week (notes/weekNN/day_NN/)
 ├── reports/               # benchmark and cost reports
-├── scripts/               # prompt and benchmark helper scripts
+├── scripts/               # prompt/benchmark helpers + week 2–6 lab runners (see scripts/README.md)
 ├── src/                   # llm_cli, gateway, prompts, extract, embeddings, vectors_search,
 │                          # chunking, parsing, pii, pipeline
 ├── tests/                 # pytest suites

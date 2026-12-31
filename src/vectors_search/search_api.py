@@ -1,11 +1,30 @@
 # src/vectors_search/search_api.py
-"""FastAPI semantic & hybrid search service backed by pgvector."""
+"""FastAPI semantic & hybrid search service backed by pgvector.
+
+Endpoints
+---------
+GET  /health        — readiness check + indexed doc count
+POST /ingest        — upsert documents (idempotent on doc_id)
+DELETE /vectors     — delete all chunks for a source_key
+POST /search        — dense HNSW (default), exact scan, or hybrid RRF
+
+Lifespan
+--------
+On startup:
+  1. Enable the ``vector`` extension via a plain connection (no
+     ``register_vector``) — otherwise the pool's ``configure`` callback
+     fails with "vector type not found" before ``CREATE EXTENSION`` runs.
+  2. Open the connection pool. Its ``configure`` callback registers the
+     vector type on every connection.
+  3. Create the ``search_docs`` table and indexes if they don't exist.
+"""
 
 import os
 import time
 from contextlib import asynccontextmanager
 from typing import Any, Optional
 
+import psycopg
 from fastapi import FastAPI, HTTPException
 from pgvector.psycopg import register_vector
 from psycopg.types.json import Jsonb
@@ -14,7 +33,9 @@ from pydantic import BaseModel, Field, model_validator
 
 from src.embeddings import Embeddings
 
-DB_URL = os.getenv("DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres")
+DB_URL = os.getenv(
+    "DATABASE_URL", "postgresql://postgres:postgres@localhost:5433/postgres"
+)
 MODEL_NAME = os.getenv("EMBEDDING_MODEL", "all-MiniLM-L6-v2")
 EMBEDDING_DIM = int(os.getenv("EMBEDDING_DIM", "384"))
 
@@ -29,6 +50,13 @@ def _configure_conn(conn) -> None:
 async def lifespan(app: FastAPI):
     state["embeddings"] = Embeddings(MODEL_NAME)
 
+    # 1. Enable pgvector with a plain connection that does NOT call
+    #    register_vector. The pool's configure callback can't succeed
+    #    until the type exists, so this has to happen first.
+    with psycopg.connect(DB_URL, autocommit=True) as conn:
+        conn.execute("CREATE EXTENSION IF NOT EXISTS vector;")
+
+    # 2. Open the pool — register_vector now works on every connection.
     pool = ConnectionPool(
         conninfo=DB_URL,
         min_size=2,
@@ -38,8 +66,8 @@ async def lifespan(app: FastAPI):
         open=True,
     )
 
+    # 3. Create the schema and indexes (idempotent).
     with pool.connection() as conn:
-        conn.execute("CREATE EXTENSION IF NOT EXISTS vector;")
         conn.execute(f"""
             CREATE TABLE IF NOT EXISTS search_docs (
                 doc_id      text PRIMARY KEY,
@@ -48,7 +76,9 @@ async def lifespan(app: FastAPI):
                 content     text NOT NULL,
                 metadata    jsonb NOT NULL DEFAULT '{{}}'::jsonb,
                 embedding   vector({EMBEDDING_DIM}) NOT NULL,
-                fts         tsvector GENERATED ALWAYS AS (to_tsvector('english', content)) STORED,
+                fts         tsvector GENERATED ALWAYS AS (
+                    to_tsvector('english', content)
+                ) STORED,
                 updated_at  timestamptz NOT NULL DEFAULT now()
             );
         """)
@@ -57,9 +87,25 @@ async def lifespan(app: FastAPI):
             ON search_docs USING hnsw (embedding vector_ip_ops)
             WITH (m = 16, ef_construction = 64);
         """)
-        conn.execute("CREATE INDEX IF NOT EXISTS search_docs_meta_idx   ON search_docs USING gin (metadata);")
-        conn.execute("CREATE INDEX IF NOT EXISTS search_docs_fts_idx    ON search_docs USING gin (fts);")
-        conn.execute("CREATE INDEX IF NOT EXISTS search_docs_source_idx ON search_docs (source_key);")
+        # Expression index on metadata->>'category' so filter_category
+        # queries don't fall back to a sequential scan. The GIN index on
+        # metadata (below) does not accelerate the ->> operator.
+        conn.execute("""
+            CREATE INDEX IF NOT EXISTS search_docs_category_idx
+            ON search_docs ((metadata->>'category'));
+        """)
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS search_docs_meta_idx "
+            "ON search_docs USING gin (metadata);"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS search_docs_fts_idx "
+            "ON search_docs USING gin (fts);"
+        )
+        conn.execute(
+            "CREATE INDEX IF NOT EXISTS search_docs_source_idx "
+            "ON search_docs (source_key);"
+        )
 
     state["pool"] = pool
     yield
@@ -92,7 +138,7 @@ class SearchRequest(BaseModel):
     ef_search: int = Field(default=40, ge=1, le=500)
     filter_category: Optional[str] = None
     exact_scan: bool = False
-    hybrid: bool = False  # Combines dense vector search + sparse FTS via RRF
+    hybrid: bool = False  # dense vector + sparse FTS merged via RRF
 
     @model_validator(mode="after")
     def _validate_params(self):
@@ -126,23 +172,37 @@ def health():
         with state["pool"].connection() as conn, conn.cursor() as cur:
             cur.execute("SELECT COUNT(*) FROM search_docs;")
             count = cur.fetchone()[0]
-        return {"status": "ok", "model": MODEL_NAME, "indexed_docs": count}
+        return {
+            "status": "ok",
+            "model": MODEL_NAME,
+            "indexed_docs": count,
+        }
     except Exception as exc:
-        raise HTTPException(status_code=503, detail=f"Database unavailable: {exc}") from exc
+        raise HTTPException(
+            status_code=503, detail=f"Database unavailable: {exc}"
+        ) from exc
 
 
 @app.post("/ingest")
 def ingest(payload: IngestRequest):
     if not payload.docs:
-        raise HTTPException(status_code=400, detail="Document list cannot be empty.")
+        raise HTTPException(
+            status_code=400, detail="Document list cannot be empty."
+        )
 
-    embeddings = state["embeddings"].embed_documents([d.content for d in payload.docs])
+    embeddings = state["embeddings"].embed_documents(
+        [d.content for d in payload.docs]
+    )
 
     rows = [
         (
             doc.doc_id,
             doc.source_key or doc.metadata.get("source"),
-            doc.chunk_index if doc.chunk_index is not None else doc.metadata.get("chunk_index"),
+            (
+                doc.chunk_index
+                if doc.chunk_index is not None
+                else doc.metadata.get("chunk_index")
+            ),
             doc.content,
             Jsonb({**doc.metadata, "category": doc.category}),
             emb,
@@ -151,10 +211,15 @@ def ingest(payload: IngestRequest):
     ]
 
     deleted_orphans = 0
-    with state["pool"].connection() as conn, conn.transaction(), conn.cursor() as cur:
+    with (
+        state["pool"].connection() as conn,
+        conn.transaction(),
+        conn.cursor() as cur,
+    ):
         cur.executemany(
             """
-            INSERT INTO search_docs (doc_id, source_key, chunk_index, content, metadata, embedding, updated_at)
+            INSERT INTO search_docs
+                (doc_id, source_key, chunk_index, content, metadata, embedding, updated_at)
             VALUES (%s, %s, %s, %s, %s, %s, now())
             ON CONFLICT (doc_id) DO UPDATE
             SET source_key  = EXCLUDED.source_key,
@@ -167,7 +232,10 @@ def ingest(payload: IngestRequest):
             rows,
         )
 
-        if payload.prune_source_key is not None and payload.total_chunks is not None:
+        if (
+            payload.prune_source_key is not None
+            and payload.total_chunks is not None
+        ):
             cur.execute(
                 """
                 DELETE FROM search_docs
@@ -184,7 +252,9 @@ def ingest(payload: IngestRequest):
 def delete_by_source(source: str):
     """Delete all chunks belonging to a deleted S3 object key."""
     with state["pool"].connection() as conn, conn.cursor() as cur:
-        cur.execute("DELETE FROM search_docs WHERE source_key = %s;", (source,))
+        cur.execute(
+            "DELETE FROM search_docs WHERE source_key = %s;", (source,)
+        )
         deleted = cur.rowcount
     return {"source": source, "deleted_chunks": deleted}
 
@@ -194,21 +264,31 @@ def search(req: SearchRequest):
     t0 = time.perf_counter()
     q_vec = state["embeddings"].embed(req.query)
 
-    where_clause = "WHERE metadata->>'category' = %s" if req.filter_category else ""
+    where_clause = (
+        "WHERE metadata->>'category' = %s" if req.filter_category else ""
+    )
 
-    with state["pool"].connection() as conn, conn.transaction(), conn.cursor() as cur:
+    with (
+        state["pool"].connection() as conn,
+        conn.transaction(),
+        conn.cursor() as cur,
+    ):
         if req.exact_scan:
             cur.execute("SET LOCAL enable_indexscan     = off;")
             cur.execute("SET LOCAL enable_indexonlyscan = off;")
             cur.execute("SET LOCAL enable_bitmapscan    = off;")
         else:
             cur.execute("SET LOCAL enable_seqscan = off;")
-            cur.execute("SELECT set_config('hnsw.ef_search', %s, true);", (str(req.ef_search),))
+            cur.execute(
+                "SELECT set_config('hnsw.ef_search', %s, true);",
+                (str(req.ef_search),),
+            )
             cur.execute("SET LOCAL hnsw.iterative_scan = strict_order;")
 
         if not req.hybrid:
             sql = f"""
-                SELECT doc_id, content, metadata, ((embedding <#> %s::vector) * -1)::float AS score
+                SELECT doc_id, content, metadata,
+                       ((embedding <#> %s::vector) * -1)::float AS score
                 FROM search_docs
                 {where_clause}
                 ORDER BY embedding <#> %s::vector
@@ -223,17 +303,30 @@ def search(req: SearchRequest):
             mode = "exact_vector" if req.exact_scan else "hnsw_vector"
         else:
             candidate_k = max(req.top_k * 4, 20)
-            cat_filter_and = "AND metadata->>'category' = %s" if req.filter_category else ""
+            cat_filter_and = (
+                "AND metadata->>'category' = %s"
+                if req.filter_category
+                else ""
+            )
             sql = f"""
                 WITH dense AS (
-                    SELECT doc_id, ROW_NUMBER() OVER (ORDER BY embedding <#> %s::vector) AS rank
+                    SELECT doc_id,
+                           ROW_NUMBER() OVER (
+                               ORDER BY embedding <#> %s::vector
+                           ) AS rank
                     FROM search_docs
                     {where_clause}
                     ORDER BY embedding <#> %s::vector
                     LIMIT %s
                 ),
                 sparse AS (
-                    SELECT doc_id, ROW_NUMBER() OVER (ORDER BY ts_rank_cd(fts, websearch_to_tsquery('english', %s)) DESC) AS rank
+                    SELECT doc_id,
+                           ROW_NUMBER() OVER (
+                               ORDER BY ts_rank_cd(
+                                   fts,
+                                   websearch_to_tsquery('english', %s)
+                               ) DESC
+                           ) AS rank
                     FROM search_docs
                     WHERE fts @@ websearch_to_tsquery('english', %s)
                     {cat_filter_and}
@@ -242,7 +335,10 @@ def search(req: SearchRequest):
                 rrf AS (
                     SELECT
                         COALESCE(d.doc_id, s.doc_id) AS doc_id,
-                        (COALESCE(1.0 / (60 + d.rank), 0.0) + COALESCE(1.0 / (60 + s.rank), 0.0))::float AS score
+                        (
+                            COALESCE(1.0 / (60 + d.rank), 0.0)
+                            + COALESCE(1.0 / (60 + s.rank), 0.0)
+                        )::float AS score
                     FROM dense d
                     FULL OUTER JOIN sparse s ON d.doc_id = s.doc_id
                 )
@@ -258,8 +354,8 @@ def search(req: SearchRequest):
             params += [q_vec, candidate_k, req.query, req.query]
             if req.filter_category:
                 params.append(req.filter_category)
-            params.append(req.candidate_k if hasattr(req, 'candidate_k') else candidate_k)
-            params.append(req.top_k)
+            params.append(candidate_k)  # sparse LIMIT
+            params.append(req.top_k)    # final LIMIT
             cur.execute(sql, params)
             rows = cur.fetchall()
             mode = "hybrid_rrf"
@@ -275,5 +371,5 @@ def search(req: SearchRequest):
         query=req.query,
         mode=mode,
         latency_ms=latency_ms,
-        results=results
+        results=results,
     )

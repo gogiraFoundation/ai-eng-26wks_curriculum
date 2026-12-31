@@ -1,82 +1,522 @@
 [
   {
     "query": "How do I store cheap serverless vectors in eu-north-1?",
-    "relevant_ids": ["core_1"]
+    "relevant_ids": ["core_1"],
+    "category": "baseline"
   },
   {
     "query": "Does pgvector support HNSW indexes and iterative scans?",
-    "relevant_ids": ["core_2"]
+    "relevant_ids": ["core_2"],
+    "category": "baseline"
   },
   {
     "query": "OpenSearch Serverless compression ratio and latency",
-    "relevant_ids": ["core_3"]
+    "relevant_ids": ["core_3"],
+    "category": "baseline"
   },
   {
     "query": "Aurora PostgreSQL Bedrock Knowledge Base integration",
-    "relevant_ids": ["core_4"]
+    "relevant_ids": ["core_4"],
+    "category": "baseline"
   },
   {
     "query": "What causes error code ERR-9042 during index builds?",
-    "relevant_ids": ["core_5"]
+    "relevant_ids": ["core_5"],
+    "category": "baseline"
   },
   {
     "query": "How does IVFFlat partitioning work with Voronoi cells?",
-    "relevant_ids": ["core_6"]
+    "relevant_ids": ["core_6"],
+    "category": "baseline"
   },
   {
     "query": "Explain HNSW multi-layer skip graph routing",
-    "relevant_ids": ["core_7"]
+    "relevant_ids": ["core_7"],
+    "category": "baseline"
   },
   {
     "query": "How is cosine similarity calculated on unit vectors?",
-    "relevant_ids": ["core_8"]
+    "relevant_ids": ["core_8"],
+    "category": "baseline"
   },
   {
     "query": "Truncating embedding dimensions with Matryoshka learning",
-    "relevant_ids": ["core_9"]
+    "relevant_ids": ["core_9"],
+    "category": "baseline"
   },
   {
     "query": "Asymmetric search matching queries to document passages",
-    "relevant_ids": ["core_10"]
+    "relevant_ids": ["core_10"],
+    "category": "baseline"
   },
   {
     "query": "Running local transformers on Apple Silicon unified memory",
-    "relevant_ids": ["core_11"]
+    "relevant_ids": ["core_11"],
+    "category": "baseline"
   },
   {
     "query": "Best practices for document chunking in RAG pipelines",
-    "relevant_ids": ["core_12"]
+    "relevant_ids": ["core_12"],
+    "category": "baseline"
   },
   {
     "query": "Combining dense and sparse search with Reciprocal Rank Fusion",
-    "relevant_ids": ["core_13"]
+    "relevant_ids": ["core_13"],
+    "category": "baseline"
   },
   {
     "query": "Why use cross-encoders for reranking search results?",
-    "relevant_ids": ["core_14"]
+    "relevant_ids": ["core_14"],
+    "category": "baseline"
   },
   {
     "query": "How does text tokenization work in transformer models?",
-    "relevant_ids": ["core_15"]
+    "relevant_ids": ["core_15"],
+    "category": "baseline"
   },
   {
     "query": "Why normalize vectors for dot product similarity?",
-    "relevant_ids": ["core_16"]
+    "relevant_ids": ["core_16"],
+    "category": "baseline"
   },
   {
     "query": "Speeding up batch embedding generation",
-    "relevant_ids": ["core_17"]
+    "relevant_ids": ["core_17"],
+    "category": "baseline"
   },
   {
     "query": "Running PostgreSQL pgvector inside Docker containers",
-    "relevant_ids": ["core_18"]
+    "relevant_ids": ["core_18"],
+    "category": "baseline"
   },
   {
     "query": "How do strict order scans prevent filter starvation in HNSW?",
-    "relevant_ids": ["core_19"]
+    "relevant_ids": ["core_19"],
+    "category": "baseline"
   },
   {
     "query": "Evaluating models on the MTEB retrieval leaderboard",
-    "relevant_ids": ["core_20"]
+    "relevant_ids": ["core_20"],
+    "category": "baseline"
+  },
+  {
+    "query": "What does alarm ALM-GW-5XX-017 trigger on?",
+    "relevant_ids": ["core_32"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Fix for TS-CI-044: not authorized to perform sts:AssumeRoleWithWebIdentity",
+    "relevant_ids": ["core_31"],
+    "category": "exact_id"
+  },
+  {
+    "query": "KB-OPS-12 ingestion job failed chunk exceeds input limit",
+    "relevant_ids": ["core_21"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Net quantity of batch certificate VT-B07-0042",
+    "relevant_ids": ["core_37"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Total due on INV-2026-004471",
+    "relevant_ids": ["core_64"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Which invoice carries purchase order PO-48817?",
+    "relevant_ids": ["core_63"],
+    "category": "exact_id"
+  },
+  {
+    "query": "CASE-88213 resolution",
+    "relevant_ids": ["core_109"],
+    "category": "exact_id"
+  },
+  {
+    "query": "What happened in adverse event report AE-2026-0381?",
+    "relevant_ids": ["core_94"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Why was batch HP-ZV-2209 recalled?",
+    "relevant_ids": ["core_95"],
+    "category": "exact_id"
+  },
+  {
+    "query": "NC-2026-07 corrective action due date",
+    "relevant_ids": ["core_54"],
+    "category": "exact_id"
+  },
+  {
+    "query": "What was the verification latency target under SLA-VT-01?",
+    "relevant_ids": ["core_42"],
+    "category": "exact_id"
+  },
+  {
+    "query": "Governing law in MSA-0522",
+    "relevant_ids": ["core_75"],
+    "category": "exact_id"
+  },
+  {
+    "query": "cheap offline text generation without cloud fees",
+    "relevant_ids": ["core_33"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "when is it worth adding something that reorders the top search results?",
+    "relevant_ids": ["core_23"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "the same pack code was scanned in two different cities within minutes, what does that mean?",
+    "relevant_ids": ["core_38"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "how many weeks off do new mums and dads get?",
+    "relevant_ids": ["core_85"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "what is stored in the square code printed on medicine boxes?",
+    "relevant_ids": ["core_99"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "can I still eat food after the date on the packet if it smells fine?",
+    "relevant_ids": ["core_107"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "I forgot my login credentials, how do I get back in?",
+    "relevant_ids": ["core_108"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "motor speed controller that saves electricity on fans and pumps",
+    "relevant_ids": ["core_58"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "my phone camera cannot read the code on the product",
+    "relevant_ids": ["core_112"],
+    "category": "paraphrase"
+  },
+  {
+    "query": "debtor days definition",
+    "relevant_ids": ["core_72"],
+    "category": "acronym"
+  },
+  {
+    "query": "what does GDP mean for medicine distribution?",
+    "relevant_ids": ["core_96"],
+    "category": "acronym"
+  },
+  {
+    "query": "drift score threshold that triggers retraining",
+    "relevant_ids": ["core_28"],
+    "category": "acronym"
+  },
+  {
+    "query": "what is an EnPI?",
+    "relevant_ids": ["core_51"],
+    "category": "acronym"
+  },
+  {
+    "query": "pack-to-pallet association event in traceability",
+    "relevant_ids": ["core_46"],
+    "category": "acronym"
+  },
+  {
+    "query": "Does the server room have to follow the heating and cooling setpoints?",
+    "relevant_ids": ["core_57"],
+    "category": "negation"
+  },
+  {
+    "query": "Can staff claim alcohol on expenses?",
+    "relevant_ids": ["core_66"],
+    "category": "negation"
+  },
+  {
+    "query": "Which permissions must the ingestion role never hold?",
+    "relevant_ids": ["core_27"],
+    "category": "negation"
+  },
+  {
+    "query": "Is a label with a failed check digit automatically counterfeit?",
+    "relevant_ids": ["core_39"],
+    "category": "negation"
+  },
+  {
+    "query": "Do I have to come into the office on Fridays?",
+    "relevant_ids": ["core_84"],
+    "category": "negation"
+  },
+  {
+    "query": "Are activated digital licences refundable?",
+    "relevant_ids": ["core_115"],
+    "category": "negation"
+  },
+  {
+    "query": "Who must stay away from handling food because of illness?",
+    "relevant_ids": ["core_106"],
+    "category": "negation"
+  },
+  {
+    "query": "Is Zolvarin recommended for severe kidney impairment?",
+    "relevant_ids": ["core_93"],
+    "category": "negation"
+  },
+  {
+    "query": "Which inference jobs are exempt from the idle deletion rule?",
+    "relevant_ids": ["core_26"],
+    "category": "negation"
+  },
+  {
+    "query": "What is the current liability cap in MSA-0417?",
+    "relevant_ids": ["core_76"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "Which churn model version is in production now?",
+    "relevant_ids": ["core_30"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "What is the current per-key rate limit of the gateway service?",
+    "relevant_ids": ["core_25"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "How many unused leave days can be carried over in 2027?",
+    "relevant_ids": ["core_83"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "What electricity rates apply from January 2027?",
+    "relevant_ids": ["core_60"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "Current first response target for priority 1 support tickets",
+    "relevant_ids": ["core_111"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "Who approves a purchase order of 5,000 to 10,000 GBP?",
+    "relevant_ids": ["core_70"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "What is the latest verification latency target in effect?",
+    "relevant_ids": ["core_43"],
+    "category": "version_conflict"
+  },
+  {
+    "query": "Compressed air leakage percentage in the 2026 survey of Plant 2",
+    "relevant_ids": ["core_56"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "How many leaks were tagged in the 2025 compressed air survey?",
+    "relevant_ids": ["core_55"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "Termination notice period in the Larkfield Textiles agreement",
+    "relevant_ids": ["core_75"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "What should I do if I miss a Zolvarin 40 mg dose?",
+    "relevant_ids": ["core_92"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "Should Zolvarin 20 mg be taken with food?",
+    "relevant_ids": ["core_91"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "Core temperature limit for beef steak at medium",
+    "relevant_ids": ["core_101"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "Critical cooking limit for chicken",
+    "relevant_ids": ["core_100"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "Frozen peas lot of 12,000 kg produced on line 2",
+    "relevant_ids": ["core_36"],
+    "category": "near_duplicate"
+  },
+  {
+    "query": "When is the next audit of the distribution centre that Orbis Parts Co. ships brake discs through?",
+    "relevant_ids": ["core_47", "core_48"],
+    "category": "multi_hop"
+  },
+  {
+    "query": "How much electricity did Plant 2 use in its baseline year?",
+    "relevant_ids": ["core_61", "core_62"],
+    "category": "multi_hop"
+  },
+  {
+    "query": "How much was credited for the cancelled workshop seat and what was the original invoice total?",
+    "relevant_ids": ["core_65", "core_63"],
+    "category": "multi_hop"
+  },
+  {
+    "query": "What dose was the patient on in AE-2026-0381 and what is the maximum daily dose of that strength?",
+    "relevant_ids": ["core_94", "core_92"],
+    "category": "multi_hop"
+  },
+  {
+    "query": "Who is the quality manager on the frozen peas lot made on line 3 and what grade did that producer get in its audit?",
+    "relevant_ids": ["core_37", "core_105"],
+    "category": "multi_hop"
+  },
+  {
+    "query": "Combien de jours de congés payés par an chez Larkfield ?",
+    "relevant_ids": ["core_116"],
+    "category": "multilingual"
+  },
+  {
+    "query": "Dans quel délai informer les clients lors d'un rappel de produit ?",
+    "relevant_ids": ["core_117"],
+    "category": "multilingual"
+  },
+  {
+    "query": "Comment réinitialiser mon mot de passe ?",
+    "relevant_ids": ["core_118"],
+    "category": "multilingual"
+  },
+  {
+    "query": "préavis de résiliation du contrat cadre CP-0933",
+    "relevant_ids": ["core_119"],
+    "category": "multilingual"
+  },
+  {
+    "query": "¿Cuántas etiquetas QR se generaron para el lote de aceite de oliva?",
+    "relevant_ids": ["core_120"],
+    "category": "multilingual"
+  },
+  {
+    "query": "reembolso de comidas en viajes de trabajo",
+    "relevant_ids": ["core_121"],
+    "category": "multilingual"
+  },
+  {
+    "query": "consumo eléctrico de la planta 3 en noviembre",
+    "relevant_ids": ["core_122"],
+    "category": "multilingual"
+  },
+  {
+    "query": "¿A qué temperatura se conservan las vacunas?",
+    "relevant_ids": ["core_123"],
+    "category": "multilingual"
+  },
+  {
+    "query": "Notice period to end the French framework services contract",
+    "relevant_ids": ["core_119"],
+    "category": "cross_lingual"
+  },
+  {
+    "query": "How many QR labels were made for the olive oil batch?",
+    "relevant_ids": ["core_120"],
+    "category": "cross_lingual"
+  },
+  {
+    "query": "Which region had the highest scan anomaly rate in Q3 2026?",
+    "relevant_ids": ["core_49"],
+    "category": "table_number"
+  },
+  {
+    "query": "Which month had the highest electricity use at Plant 2 in 2026?",
+    "relevant_ids": ["core_52"],
+    "category": "table_number"
+  },
+  {
+    "query": "Which department had the largest overspend against budget in Q3?",
+    "relevant_ids": ["core_67"],
+    "category": "table_number"
+  },
+  {
+    "query": "Salary range for level 3",
+    "relevant_ids": ["core_88"],
+    "category": "table_number"
+  },
+  {
+    "query": "How much storage do 10 million 384-dimensional vectors need?",
+    "relevant_ids": ["core_34"],
+    "category": "table_number"
+  },
+  {
+    "query": "Which bakery product is free of milk, egg, soya, sesame and nuts?",
+    "relevant_ids": ["core_103"],
+    "category": "table_number"
+  },
+  {
+    "query": "What label reconciliation mismatch blocks a shipment?",
+    "relevant_ids": ["core_35"],
+    "category": "long_doc"
+  },
+  {
+    "query": "How long are calibration certificates for vaccine fridges kept?",
+    "relevant_ids": ["core_90"],
+    "category": "long_doc"
+  },
+  {
+    "query": "How often are cooking probes calibrated against an ice-point reference?",
+    "relevant_ids": ["core_100"],
+    "category": "long_doc"
+  },
+  {
+    "query": "chunk size and overlap decision from the retrieval working group",
+    "relevant_ids": ["core_24"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "escalation steps and deadlines for suspected counterfeit scan clusters",
+    "relevant_ids": ["core_40"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "night-time ultrasonic survey of compressed air leaks on line 4",
+    "relevant_ids": ["core_53"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "which contracts need legal review before signing?",
+    "relevant_ids": ["core_79"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "supplier payment run delayed until Monday",
+    "relevant_ids": ["core_71"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "anonymous reporting hotline for misconduct",
+    "relevant_ids": ["core_89"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "service credit for outages in the Orbis Parts Co. call",
+    "relevant_ids": ["core_80"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "pharmacovigilance dizziness signal next steps",
+    "relevant_ids": ["core_98"],
+    "category": "domain_fact"
+  },
+  {
+    "query": "how quickly must cooked food be cooled before storage?",
+    "relevant_ids": ["core_102"],
+    "category": "domain_fact"
   }
 ]

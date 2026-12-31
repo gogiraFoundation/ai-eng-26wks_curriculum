@@ -13,7 +13,7 @@ import httpx
 from botocore.config import Config
 from botocore.exceptions import ClientError
 
-from gateway.schemas import ChatMessage, UsageEvent
+from src.gateway.schemas import ChatMessage, UsageEvent
 
 
 class StreamProvider(Protocol):

@@ -10,7 +10,7 @@ from typing import Any
 
 from pydantic import ValidationError
 
-from schemas.invoice import Invoice
+from src.schemas.invoice import Invoice
 
 GenerateFn = Callable[[str], str]
 # generate_fn(prompt) -> raw model text (may be JSON or noisy JSON)
