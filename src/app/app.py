@@ -1,21 +1,34 @@
-# src/app.py
+# src.app.app
+
 from __future__ import annotations
 
 import json
 import logging
 import uuid
-from typing import Any
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 
-from extract.invoice_retry import extract_with_retry
-from schemas.invoice import Invoice
+# src/app/app.py
+from src.app.ask import get_llm_client, get_retriever, router as ask_router
+from src.app.deps import get_gateway_llm_client, get_pgvector_retriever
+from src.extract.invoice_retry import extract_with_retry
+from src.schemas.invoice import Invoice
 
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("extract")
 
-app = FastAPI(title="invoice-extract", version="0.1.0")
+app = FastAPI(title="ai-eng-api", version="0.2.0")
+
+# Mount Day 50 grounded QA route & wire concrete dependencies
+app.include_router(ask_router)
+app.dependency_overrides[get_retriever] = get_pgvector_retriever
+app.dependency_overrides[get_llm_client] = get_gateway_llm_client
+
+
+# ---------------------------------------------------------------------------
+# Day 11: /extract endpoint
+# ---------------------------------------------------------------------------
 
 
 class ExtractRequest(BaseModel):
@@ -54,8 +67,6 @@ def extract(body: ExtractRequest) -> Invoice:
             max_retries=1,
         )
     except Exception as exc:
-        # extract_with_retry attaches .retries on parse/validation failure.
-        # Other exceptions never assign the unpack target, so default to 0.
         failed_retries = getattr(exc, "retries", retries)
         log.info(
             json.dumps(
@@ -80,4 +91,8 @@ def extract(body: ExtractRequest) -> Invoice:
         )
     )
     return invoice
-    
+
+
+@app.get("/health")
+def health() -> dict[str, str]:
+    return {"status": "ok"}
