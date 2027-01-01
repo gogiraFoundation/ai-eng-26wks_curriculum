@@ -1,6 +1,4 @@
 # src/gateway/citations.py
-
-
 """Post-generation citation validation and source attachment.
 
 Implements the verifier described in ``Day 50 — Grounding and Citations``
@@ -12,6 +10,7 @@ What this module checks
    numeric ranges.
 2. **Bounds**  — every index is between 1 and ``len(chunks)``.
 3. **Coverage** — each audited prose unit contains a citation (heuristic).
+4. **Source URLs** — each cited chunk has a usable ``http(s)`` URL.
 
 What it does *not* check
 ------------------------
@@ -30,12 +29,31 @@ Trust boundaries
   claim audit, matching the Day 50 test table ("Fenced code → not
   counted as an answer citation").
 
+Validation signals
+------------------
+Two independent pass/fail booleans are emitted:
+
+``citation_integrity_passed``
+    True iff ``invalid_citations``, ``malformed_citations`` and
+    ``uncited_claims`` are all empty. This is the **citation-quality**
+    signal: did the answer follow the citation protocol?
+
+``validation_passed``
+    ``citation_integrity_passed`` AND ``source_url_missing_count == 0``.
+    This is the **full provenance** signal: is the answer additionally
+    backed by a usable source URL for every cited chunk?
+
+The distinction matters for the Day 51 calibration: the eval corpus in
+``eval_recall.py`` has no ``source_url`` metadata, so every answer there
+will fail ``validation_passed`` on URLs alone. Filtering the calibration
+on ``citation_integrity_passed`` recovers the useful signal.
+
 Logging
 -------
 Structured diagnostics are emitted on the ``answer_citation_validation``
-event. Claim text is truncated to ``_LOG_CLAIM_CHARS`` characters before
-logging; full claim text is returned in the response body for clients
-that need it.
+event. Claim text is truncated to ``_LOG_CLAIM_CHARS`` characters in the
+warning log lines; full claim text is returned in the response body for
+clients that need it.
 """
 
 from __future__ import annotations
@@ -279,13 +297,22 @@ def verify_and_attach_sources(
     """
     cleaned_answer = answer.strip()
 
-    # Exact refusal: no chunks, no diagnostics, no fabrication.
+    # Exact refusal: no chunks, no diagnostics, no fabrication. Emit the
+    # same field set as the non-refusal branch so metrics pipelines can
+    # filter uniformly on ``citation_integrity_passed`` /
+    # ``validation_passed`` regardless of branch.
     if cleaned_answer == FALLBACK:
         logger.info(
             "answer_citation_validation",
             extra={
                 "request_id": request_id,
                 "refusal": True,
+                "invalid_citations": [],
+                "malformed_citation_count": 0,
+                "uncited_claim_count": 0,
+                "cited_chunk_ids": [],
+                "source_url_missing_count": 0,
+                "citation_integrity_passed": True,
                 "validation_passed": True,
             },
         )
@@ -356,8 +383,18 @@ def verify_and_attach_sources(
             "source_url": source_url,
         })
 
-    validation_passed = not (
-        invalid or malformed or uncited_claims or source_url_missing_count
+    # Two independent signals:
+    #   * citation_integrity_passed — the citation protocol was followed
+    #     (no invalid / malformed / uncited)
+    #   * validation_passed — integrity AND every cited chunk has a
+    #     usable source URL
+    # The Day 51 calibration filters on citation_integrity_passed,
+    # because the eval corpus has no source_url metadata.
+    citation_integrity_passed = not (
+        invalid or malformed or uncited_claims
+    )
+    validation_passed = (
+        citation_integrity_passed and source_url_missing_count == 0
     )
 
     logger.info(
@@ -369,6 +406,7 @@ def verify_and_attach_sources(
             "uncited_claim_count": len(uncited_claims),
             "cited_chunk_ids": valid_in_order,
             "source_url_missing_count": source_url_missing_count,
+            "citation_integrity_passed": citation_integrity_passed,
             "validation_passed": validation_passed,
         },
     )
