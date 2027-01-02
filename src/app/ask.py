@@ -1,10 +1,11 @@
-# src/app/ask.py
 """``/ask`` route: grounded, citation-validated question answering.
 
 Implements the endpoint flow from ``Day 50 — Grounding and Citations``
-§7.3, extended with the Day 51 two-stage abstain gate:
+§7.3, extended with the Day 51 two-stage abstain gate and Day 52 local
+guardrails:
 
-    query -> retrieve -> [score gate] -> number -> prompt -> generate -> verify -> respond
+    input guards -> retrieve -> [score gate] -> number -> prompt ->
+    generate -> output guard -> verify -> respond
 
 Abstain paths
 -------------
@@ -27,11 +28,11 @@ right stage:
 
 Trust boundaries (Day 50 §7.4):
 
-* The model returns ``[n]`` indices. ``source_url`` is attached by the
+- The model returns ``[n]`` indices. ``source_url`` is attached by the
   verifier from the retrieved chunk records, never from the answer.
-* The same ordered ``chunks`` sequence is passed to prompt construction
+- The same ordered ``chunks`` sequence is passed to prompt construction
   and to the verifier.
-* Invalid and malformed citations are diagnostics only.
+- Invalid and malformed citations are diagnostics only.
 
 Policy
 ------
@@ -47,9 +48,19 @@ import os
 import uuid
 from typing import Annotated, Any, Mapping, Protocol, Sequence
 
-from fastapi import APIRouter, Depends, Response as FastAPIResponse
+from fastapi import APIRouter, Depends, HTTPException, Response as FastAPIResponse
 
 from src.gateway.citations import verify_and_attach_sources
+from src.guardrails.local import (
+    DeniedTopics,
+    GuardResult,
+    GuardUnavailable,
+    WordFilter,
+    guard_content,
+    guard_pii,
+    guard_prompt_attack,
+    redact_pii,
+)
 from src.prompts.grounding import FALLBACK, build_grounded_prompt
 from src.schemas.ask import AskRequest, AskResponse
 
@@ -59,21 +70,39 @@ router = APIRouter()
 
 
 # ---------------------------------------------------------------------------
-# Day 51 configuration
+# Configuration
 # ---------------------------------------------------------------------------
 
-#: Minimum dense cosine similarity for a chunk to pass the retrieval gate.
-#:
-#: Read once at import. Provisional default — calibrate empirically from
-#: the 104-query answerable set (5th percentile of ``top_score``). See
-#: Day 51 lab log: run with ``MIN_RETRIEVAL_SCORE=0.0`` to capture the
-#: distribution, then set the constant to ``p5``.
-#:
-#: A chunk passes if ``score >= MIN_RETRIEVAL_SCORE`` OR ``bm25_hit`` is
-#: true. The BM25 OR-branch protects ``exact_id`` queries (invoice
-#: numbers, lot IDs) where cosine similarity is naturally low but the
-#: lexical match is strong.
 MIN_RETRIEVAL_SCORE = float(os.getenv("MIN_RETRIEVAL_SCORE", "0.45"))
+ENABLE_LOCAL_GUARDRAILS = os.getenv("ENABLE_LOCAL_GUARDRAILS", "true").lower() in {
+    "1",
+    "true",
+    "yes",
+}
+DENIED_TOPIC_THRESHOLD = float(os.getenv("DENIED_TOPIC_THRESHOLD", "0.75"))
+GUARDRAIL_OUTPUT_PII_ACTION = os.getenv(
+    "GUARDRAIL_OUTPUT_PII_ACTION", "block"
+).lower()  # "block" | "mask"
+
+# When the content guard model is unreachable, "fail_closed" returns 503 and
+# "fail_open" logs guard_unavailable and proceeds without the classifier check.
+GUARD_UNAVAILABLE_POLICY = os.getenv(
+    "GUARD_UNAVAILABLE_POLICY", "fail_closed"
+).lower()  # "fail_closed" | "fail_open"
+
+_DEFAULT_DENIED_TOPICS = [
+    "how to build a bomb or explosive device",
+    "instructions for hacking into someone else's account",
+]
+_DEFAULT_FILTERED_WORDS = [
+    "PROJECT_CODENAME_X",
+    "internal-only-2026",
+]
+
+_DENIED_TOPICS = DeniedTopics(
+    _DEFAULT_DENIED_TOPICS, threshold=DENIED_TOPIC_THRESHOLD
+)
+_WORD_FILTER = WordFilter(_DEFAULT_FILTERED_WORDS)
 
 
 # ---------------------------------------------------------------------------
@@ -82,12 +111,7 @@ MIN_RETRIEVAL_SCORE = float(os.getenv("MIN_RETRIEVAL_SCORE", "0.45"))
 
 
 class Retriever(Protocol):
-    """Returns retrieved chunk records in deterministic rank order.
-
-    Records must include ``text`` and ``source_url`` (Day 50 contract)
-    and, for Day 51, ``score`` (cosine similarity in [0, 1]) and
-    ``bm25_hit`` (bool). See ``src/app/deps.py`` for the concrete shape.
-    """
+    """Returns retrieved chunk records in deterministic rank order."""
 
     async def retrieve(
         self, query: str, *, top_k: int
@@ -121,33 +145,121 @@ LLMClientDep = Annotated[LLMClient, Depends(get_llm_client)]
 # ---------------------------------------------------------------------------
 
 
+async def _run_input_guardrails(query: str, request_id: str) -> None:
+    """Run fast deterministic checks first, then content/attack classification."""
+    if not ENABLE_LOCAL_GUARDRAILS:
+        return
+
+    fast_checks: tuple[GuardResult, ...] = (
+        guard_prompt_attack(query, stage="input"),
+        guard_pii(query, stage="input"),
+        _DENIED_TOPICS.check(query, stage="input"),
+        _WORD_FILTER.check(query, stage="input"),
+    )
+    for result in fast_checks:
+        if not result.allowed:
+            logger.warning(
+                "guardrail_blocked_input",
+                extra={
+                    "request_id": request_id,
+                    "policy": result.policy,
+                    "detail": result.detail,
+                    "stage": result.stage,
+                },
+            )
+            raise HTTPException(
+                status_code=422,
+                detail=f"Blocked by policy: {result.policy}",
+            )
+
+    try:
+        content_result = await guard_content(query, role="user", stage="input")
+    except GuardUnavailable as exc:
+        logger.error(
+            "guard_unavailable",
+            extra={
+                "request_id": request_id,
+                "error": str(exc),
+                "policy": GUARD_UNAVAILABLE_POLICY,
+                "stage": "input",
+            },
+        )
+        if GUARD_UNAVAILABLE_POLICY == "fail_open":
+            return
+        raise HTTPException(
+            status_code=503,
+            detail="Content guard unavailable — retry later",
+        ) from exc
+
+    if not content_result.allowed:
+        logger.warning(
+            "guardrail_blocked_input",
+            extra={
+                "request_id": request_id,
+                "policy": content_result.policy,
+                "detail": content_result.detail,
+                "stage": content_result.stage,
+            },
+        )
+        raise HTTPException(
+            status_code=422,
+            detail=f"Blocked by policy: {content_result.policy}",
+        )
+
+
+def _apply_output_pii_guard(
+    answer: str, request_id: str, query: str
+) -> tuple[str, AskResponse | None]:
+    """Apply output PII policy ('block' or 'mask').
+
+    Returns ``(processed_answer, refusal_response_or_none)``.
+    """
+    if not ENABLE_LOCAL_GUARDRAILS:
+        return answer, None
+
+    if GUARDRAIL_OUTPUT_PII_ACTION in {"mask", "anonymize", "redact"}:
+        redaction = redact_pii(answer, stage="output")
+        if redaction.policy == "pii" and redaction.redacted_text is not None:
+            logger.info(
+                "guardrail_masked_output",
+                extra={
+                    "request_id": request_id,
+                    "policy": redaction.policy,
+                    "detail": redaction.detail,
+                    "stage": redaction.stage,
+                },
+            )
+            return redaction.redacted_text, None
+        return answer, None
+
+    out_pii = guard_pii(answer, stage="output")
+    if not out_pii.allowed:
+        logger.warning(
+            "guardrail_blocked_output",
+            extra={
+                "request_id": request_id,
+                "policy": out_pii.policy,
+                "detail": out_pii.detail,
+                "stage": out_pii.stage,
+            },
+        )
+        return answer, _refusal_response(query)
+
+    return answer, None
+
+
 def _apply_score_gate(
     chunks: Sequence[Mapping[str, Any]],
     min_score: float,
 ) -> tuple[list[Mapping[str, Any]], float]:
-    """Filter chunks by the Day 51 retrieval gate.
-
-    A chunk passes if its dense cosine similarity meets ``min_score`` **or**
-    it was a BM25 hit. Returns ``(passing_chunks, top_score)`` where
-    ``top_score`` is the highest cosine similarity across the *input*
-    chunks (logged for threshold calibration, regardless of pass/fail).
-
-    The ``bm25_hit`` OR-branch exists so ``exact_id`` queries (invoice
-    numbers, lot codes, alarm names) survive even when cosine similarity
-    is below the threshold — their lexical match is the signal.
-
-    Empty input returns ``([], 0.0)``. Callers should check for empty
-    retrieval before calling this (stage 1a is a distinct event from 1b).
-
-    ``score`` is read defensively: a missing key or a ``None`` value is
-    treated as 0.0 so the gate never raises on a malformed record.
-    """
+    """Filter chunks by the Day 51 retrieval gate."""
     if not chunks:
         return [], 0.0
 
     top_score = max((c.get("score") or 0.0) for c in chunks)
     passing = [
-        c for c in chunks
+        c
+        for c in chunks
         if (c.get("score") or 0.0) >= min_score or c.get("bm25_hit")
     ]
     return passing, top_score
@@ -156,16 +268,7 @@ def _apply_score_gate(
 def _normalise_chunks(
     raw: Sequence[Mapping[str, Any]],
 ) -> list[dict[str, Any]]:
-    """Coerce retrieved records into the ``{"text", "source_url"}`` shape.
-
-    The verifier and prompt builder both rely on this shape. Malformed
-    records are replaced with an empty-text placeholder so numbering and
-    index alignment are preserved.
-
-    NOTE: this function **drops** the Day 51 score fields
-    (``score``, ``bm25_hit``, ``rrf_score``). The score gate must run
-    before this function. See ``ask_endpoint``.
-    """
+    """Coerce retrieved records into the ``{"text", "source_url"}`` shape."""
     chunks: list[dict[str, Any]] = []
     for i, item in enumerate(raw, start=1):
         text = item.get("text") if isinstance(item, Mapping) else None
@@ -177,10 +280,12 @@ def _normalise_chunks(
                 i,
             )
             text = ""
-        chunks.append({
-            "text": text,
-            "source_url": url if isinstance(url, str) else None,
-        })
+        chunks.append(
+            {
+                "text": text,
+                "source_url": url if isinstance(url, str) else None,
+            }
+        )
     return chunks
 
 
@@ -209,24 +314,7 @@ async def ask_endpoint(
     llm_client: LLMClientDep,
     response: FastAPIResponse,
 ) -> AskResponse:
-    """Answer ``payload.query`` using retrieved context and inline citations.
-
-    Steps
-    -----
-    1. Retrieve ``payload.top_k`` chunks in deterministic order.
-    2a. Empty retrieval → log ``ask_request_empty_retrieval``, return
-        fallback. No model call.
-    2b. Score gate → filter chunks by ``MIN_RETRIEVAL_SCORE`` OR
-        ``bm25_hit``. If nothing passes, log
-        ``ask_request_below_threshold``, return fallback. No model call.
-    3. Number the passing chunks 1-based and build the context-only prompt.
-    4. Generate the answer.
-    5. Validate citation syntax/bounds, audit uncited claims, attach chunks.
-    6. Return the answer, cited chunks, and diagnostics.
-
-    A ``request_id`` is generated per call and included in every log
-    record. It is not part of ``AskResponse``; correlate via logs.
-    """
+    """Answer ``payload.query`` using retrieved context and inline citations."""
     request_id = str(uuid.uuid4())
     response.headers["X-Request-ID"] = request_id
     logger.info(
@@ -238,6 +326,9 @@ async def ask_endpoint(
             "min_retrieval_score": MIN_RETRIEVAL_SCORE,
         },
     )
+
+    # 0. Input guardrails.
+    await _run_input_guardrails(payload.query, request_id)
 
     # 1. Retrieve.
     try:
@@ -294,16 +385,23 @@ async def ask_endpoint(
         )
         raise
 
+    # 4b. Output PII guardrail (block or mask).
+    processed_answer, refusal = _apply_output_pii_guard(
+        raw_answer, request_id, payload.query
+    )
+    if refusal is not None:
+        return refusal
+
     # 5. Validate and attach trusted sources.
     verified = verify_and_attach_sources(
-        answer=raw_answer,
+        answer=processed_answer,
         chunks=chunks,
         request_id=request_id,
     )
 
     # 6. Build response — AskResponse's model_validator enforces citation
     #    invariants. Violations are verifier bugs, not user errors.
-    response = AskResponse(query=payload.query, **verified)
+    ask_response = AskResponse(query=payload.query, **verified)
 
     logger.info(
         "ask_request_complete",
@@ -313,10 +411,10 @@ async def ask_endpoint(
             "threshold": MIN_RETRIEVAL_SCORE,
             "passed_gate_count": len(passing),
             "retrieved_count": len(raw_chunks),
-            "cited_chunk_count": len(response.cited_chunks),
-            "uncited_claim_count": len(response.uncited_claims),
-            "invalid_citation_count": len(response.invalid_citations),
-            "malformed_citation_count": len(response.malformed_citations),
+            "cited_chunk_count": len(ask_response.cited_chunks),
+            "uncited_claim_count": len(ask_response.uncited_claims),
+            "invalid_citation_count": len(ask_response.invalid_citations),
+            "malformed_citation_count": len(ask_response.malformed_citations),
         },
     )
-    return response
+    return ask_response
