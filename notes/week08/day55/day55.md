@@ -1,0 +1,1 @@
+**Day 55 (Sat 19 Dec), Project 1 v1, 3 h:** connect ingest, hybrid retrieval, reranking, cited generation and guardrails, then run a 20-question smoke eval and add Docker. The task was a v1 that is deployed or runs locally, with its smoke-eval score in the README.

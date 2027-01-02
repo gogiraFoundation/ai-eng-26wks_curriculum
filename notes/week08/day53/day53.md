@@ -1,0 +1,1 @@
+**Day 53 (Thu 17 Dec), contextual grounding, 75 min:** enable the grounding and relevance thresholds in [Bedrock's contextual grounding check](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-contextual-grounding-check.html), and compare them with your own citation check on 20 answers. The task was a README note on thresholds and false positives.

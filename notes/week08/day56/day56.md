@@ -1,0 +1,1 @@
+- **Day 56 (Sun 20 Dec), ship, review and exam hour, 2 h:** cover exam-map item 4.3.9 and do 2 LeetCode mediums, one hash map and one sliding window. The task was to tag `rag-v1.0`.

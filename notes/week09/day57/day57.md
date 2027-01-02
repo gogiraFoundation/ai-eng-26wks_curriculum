@@ -1,0 +1,1 @@
+**Day 57 (Mon 21 Dec), error analysis before metrics, 60 min:** read [Hamel's "Your AI Product Needs Evals"](https://hamel.dev/blog/posts/evals/), then tag 30 of your own RAG traces by hand. The task was `eval/failure_taxonomy.md`, with 5 to 8 failure categories and counts. Those categories are the best source for today's 20 cases.
